@@ -1,3 +1,5 @@
+from collections import Counter
+from .pages import annotate
 import json
 import logging
 import os
@@ -19,7 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .documents import FILE_TYPES, MAX_BYTES, SUPPORTED_FORMATS, ocr_status, prepare_document
-from .engine import DOCUMENT_PLANS, MODEL, extract, make_report, model_status
+from .engine import date_status, DOCUMENT_PLANS, MODEL, extract, make_report, model_status
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get('DOCCHECK_DATA_DIR', ROOT / 'data'))
@@ -45,6 +47,8 @@ def init_db():
             size INTEGER NOT NULL, created TEXT NOT NULL, status TEXT NOT NULL,
             phase TEXT NOT NULL, error TEXT, extracted_text TEXT, mode TEXT,
             result TEXT, seconds REAL, model TEXT NOT NULL)''')
+        c.execute("""CREATE TABLE IF NOT EXISTS pages (
+            document TEXT, version TEXT, number INTEGER, image BLOB, PRIMARY KEY(document,number))""")
         c.execute("UPDATE documents SET status='error', phase='Прервано', error='Сервер был перезапущен. Повторите проверку.' WHERE status IN ('queued','running')")
 
 
@@ -89,7 +93,7 @@ async def local_only(request: Request, call_next):
         if request.headers.get('x-doccheck-client') != '1':
             return JSONResponse({'detail': 'Откройте приложение и повторите действие.'}, status_code=403)
     if request.headers.get('content-length', '').isdigit() and int(request.headers['content-length']) > MAX_BYTES + 65536:
-        return JSONResponse({'detail': 'Максимальный размер файла — 15 МБ.'}, status_code=413)
+        return JSONResponse({'detail': 'Максимальный размер файла — 50 МБ.'}, status_code=413)
     response = await call_next(request)
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['Referrer-Policy'] = 'no-referrer'
@@ -113,17 +117,37 @@ def update(doc_id, **values):
         c.execute('UPDATE documents SET ' + ','.join(k + '=?' for k in values) + ' WHERE id=?', [*values.values(), doc_id])
 
 
-def worker(doc_id):
+def worker(doc_id, align=True, basic=False):
     start = time.monotonic()
     try:
         item = get_record(doc_id)
         update(doc_id, status='running', phase='Читаем документ')
-        document = prepare_document(UPLOADS / (doc_id + item['extension']))
-        update(doc_id, extracted_text=document['text'], mode=document['mode'], phase='Qwen определяет вид и проверяет документ')
-        extraction = extract(document)
-        update(doc_id, phase='Проверяем поля и даты')
-        report = make_report(extraction, document)
-        update(doc_id, result=json.dumps(report, ensure_ascii=False), status='done', phase='Готово', seconds=round(time.monotonic() - start, 1), error=None)
+        document = prepare_document(UPLOADS / (doc_id + item['extension']), align=align)
+        update(doc_id, extracted_text=document['text'], mode=document['mode'], phase='Проверяем документ')
+        if basic:
+            report = dict(checks=[], inconsistencies=[], uncertainties=[], model='Без Qwen',
+                          document_type_label='Даты и расчёты', ocr=document['ocr_engine'],
+                          notice='Проверены числовые даты и расчёты в распознанном тексте. Поля и подписи без Qwen не анализируются.')
+            for index, page in enumerate(document['layout']):
+                text = ' '.join(word[0] for word in page['words'])
+                for date in re.findall(r'(?<!\d)\d{1,2}[./-]\d{1,2}[./-]\d{4}(?!\d)', text):
+                    status, message = date_status(date)
+                    report['checks'].append(dict(key='date', label='Дата', page=index, status=status,
+                                                 value=date, evidence=date, message=message))
+                if not text.strip():
+                    report['uncertainties'].append(f'Стр. {index+1} — нет текста для проверки.')
+        else:
+            report = make_report(extract(document), document)
+        annotate(report, document['layout'])
+        version = uuid.uuid4().hex
+        report.update(version=version, basic=basic, align=align)
+        with db() as c:
+            c.execute('DELETE FROM pages WHERE document=?', (doc_id,))
+            for index, url in enumerate(document['images']):
+                c.execute('INSERT INTO pages VALUES (?,?,?,?)',
+                          (doc_id, version, index, base64.b64decode(url.partition(',')[2])))
+            c.execute("UPDATE documents SET result=?, status='done', phase='Готово', seconds=?, error=NULL WHERE id=?",
+                      (json.dumps(report, ensure_ascii=False), round(time.monotonic() - start, 1), doc_id))
     except Exception as ex:
         log.exception('Check failed: %s', doc_id)
         message = str(ex) if isinstance(ex, ValueError) else 'Не удалось прочитать файл или обработать ответ. Проверьте файл и повторите попытку.'
@@ -155,14 +179,16 @@ def documents():
 
 
 @app.post('/api/documents', status_code=202)
-def upload(file: UploadFile = File(...)):
+def upload(file: UploadFile = File(...), align: bool = True, basic: bool = False):
     name = Path((file.filename or 'документ').replace('\\', '/')).name[:180]
     extension = Path(name).suffix.lower()
     if extension not in FILE_TYPES:
         raise HTTPException(415, SUPPORTED_FORMATS)
     content = file.file.read(MAX_BYTES + 1)
-    if not content or len(content) > MAX_BYTES:
-        raise HTTPException(413, 'Файл должен быть непустым и не больше 15 МБ.')
+    if not content:
+        raise HTTPException(400, 'Файл пуст.')
+    if len(content) > MAX_BYTES:
+        raise HTTPException(413, 'Размер файла превышает 50 МБ.')
     with queue_lock:
         with db() as c:
             count = c.execute("SELECT count(*) FROM documents WHERE status IN ('queued','running')").fetchone()[0]
@@ -178,7 +204,7 @@ def upload(file: UploadFile = File(...)):
         except Exception:
             path.unlink(missing_ok=True)
             raise
-        executor.submit(worker, doc_id)
+        executor.submit(worker, doc_id, align, basic)
     return {'id': doc_id}
 
 
@@ -200,7 +226,7 @@ def original(doc_id: str):
 
 
 @app.post('/api/documents/{doc_id}/retry', status_code=202)
-def retry(doc_id: str):
+def retry(doc_id: str, align: bool = True, basic: bool = False):
     with queue_lock:
         item = get_record(doc_id)
         if item['extension'] not in FILE_TYPES:
@@ -212,7 +238,7 @@ def retry(doc_id: str):
         if count >= 5:
             raise HTTPException(429, 'Очередь заполнена. Дождитесь завершения проверки.')
         update(doc_id, status='queued', phase='В очереди', error=None, result=None, seconds=None)
-        executor.submit(worker, doc_id)
+        executor.submit(worker, doc_id, align, basic)
     return {'id': doc_id}
 
 
@@ -224,6 +250,7 @@ def delete(doc_id: str):
             raise HTTPException(409, 'Дождитесь завершения проверки перед удалением.')
         (UPLOADS / (doc_id + item['extension'])).unlink(missing_ok=True)
         with db() as c:
+            c.execute('DELETE FROM pages WHERE document=?', (doc_id,))
             c.execute('DELETE FROM documents WHERE id=?', (doc_id,))
     return {'ok': True}
 
@@ -253,6 +280,41 @@ def download_report(doc_id: str, format: str = 'txt'):
         lines += ['', 'ТРЕБУЕТ УТОЧНЕНИЯ', *report['uncertainties'], '', report['notice']]
         data, mime, extension = '\n'.join(lines), 'text/plain; charset=utf-8', 'txt'
     return Response(data.encode('utf-8'), media_type=mime, headers={'Content-Disposition': f'attachment; filename="report-{doc_id[:8]}.{extension}"'})
+
+
+@app.get('/api/documents/{doc_id}/pages/{number}')
+def preview(doc_id: str, number: int, version: str):
+    with db() as c:
+        row = c.execute('SELECT image FROM pages WHERE document=? AND version=? AND number=?',
+                        (doc_id, version, number)).fetchone()
+    if not row:
+        raise HTTPException(404, 'Обновите страницу документа.')
+    return Response(row[0], media_type='image/jpeg')
+
+
+@app.get('/api/analytics')
+def analytics():
+    statuses, types, issues, dates = Counter(), Counter(), Counter(), Counter()
+    seconds = []
+    review = errors = 0
+    with db() as c:
+        for row in c.execute('SELECT created,status,result,seconds FROM documents'):
+            statuses[row['status']] += 1
+            dates[row['created'][:10]] += 1
+            if not row['result']:
+                continue
+            report = json.loads(row['result'])
+            types[report.get('document_type_label') or 'Без типа'] += 1
+            if row['seconds'] is not None:
+                seconds.append(row['seconds'])
+            for check in report['checks']:
+                if check['status'] != 'ok':
+                    issues[check['label']] += 1
+                    errors += check['status'] == 'issue'
+                    review += check['status'] == 'review'
+    return dict(total=sum(statuses.values()), statuses=statuses, types=types, issues=dict(issues.most_common(8)),
+                dates=dict(sorted(dates.items())[-7:]), errors=errors, review=review,
+                average=round(sum(seconds)/len(seconds), 1) if seconds else None)
 
 
 app.mount('/', StaticFiles(directory=ROOT / 'frontend', html=True), name='frontend')

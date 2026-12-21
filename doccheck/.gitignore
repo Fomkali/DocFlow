@@ -4,6 +4,6 @@ __pycache__/
 .pytest_cache/
 *.log
 tools/paddleocr-env/
-tools/paddleocr-models/.cache/
+tools/paddleocr-models/
 tools/assets/*.zip
 

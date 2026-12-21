@@ -7,7 +7,7 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character =>
 
 const stateLabels = { done: 'Проверено', error: 'Ошибка проверки', queued: 'В очереди', running: 'Проверяется' };
 const stateClasses = { done: 'ok', error: 'error', queued: 'pending', running: 'pending' };
-const navPages = ['new', 'history', 'rules'];
+const navPages = ['new', 'history', 'rules', 'analytics'];
 const supportedExtensions = new Set($('file-input').accept.split(','));
 let files = [];
 let listSignature = '';
@@ -46,11 +46,14 @@ async function api(path, options = {}) {
   if (response.ok) return response.json();
 
   const error = await response.json().catch(() => ({}));
-  throw new Error(typeof error.detail === 'string' ? error.detail : 'Не удалось выполнить запрос. Попробуйте снова.');
+  const failure = new Error(typeof error.detail === 'string' ? error.detail : 'Не удалось выполнить запрос. Попробуйте снова.');
+  failure.status = response.status;
+  throw failure;
 }
 
 function showPage(name, focus) {
   page = name;
+  if (page === 'analytics') refreshAnalytics();
   document.querySelectorAll('.page').forEach(element => {
     element.classList.toggle('hidden', element.id !== 'page-' + name);
   });
@@ -81,7 +84,7 @@ document.querySelectorAll('button[data-page]').forEach(button => {
 });
 window.addEventListener('hashchange', () => route(true));
 
-const disclosures = document.querySelectorAll('.guide, .ocr');
+const disclosures = document.querySelectorAll('.guide');
 function closeDisclosures() {
   for (const panel of disclosures) panel.open = false;
 }
@@ -105,29 +108,35 @@ function setFileError(message = '') {
   $('file-error').classList.toggle('hidden', !message);
 }
 
-function choose(file) {
-  if (!file || uploading) return;
-  const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0];
-  if (!supportedExtensions.has(extension)) {
-    setFileError('Этот формат не поддерживается. Выберите PDF, JPG, JPEG, PNG или WEBP.');
-    return;
+function choose(input) {
+  if (!input.length || uploading) return;
+  const valid = [];
+  const rejected = [];
+  for (const file of input) {
+    const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0];
+    if (!supportedExtensions.has(extension) || !file.size || file.size > 50 * 1024 * 1024) {
+      const reason = !supportedExtensions.has(extension) ? 'неподдерживаемый формат' :
+        file.size ? 'размер превышает 50 МБ' : 'пустой файл';
+      rejected.push(file.name + ' — ' + reason);
+    } else {
+      valid.push(file);
+    }
   }
-  if (!file.size || file.size > 15 * 1024 * 1024) {
-    setFileError('Выберите непустой файл размером до 15 МБ.');
-    return;
-  }
-  setFileError();
-  selected = file;
-  $('selected-name').textContent = file.name;
-  $('selected-size').textContent = formatSize(file.size);
-  $('selected-file').querySelector('.selected-icon').textContent = file.name.split('.').pop().toUpperCase();
+  resetFile();
+  if (rejected.length) setFileError(rejected.join(' · '));
+  if (!valid.length) return;
+  selected = valid;
+  $('selected-name').textContent = valid.length === 1 ? valid[0].name : 'Выбрано файлов — ' + valid.length;
+  $('selected-size').textContent = formatSize(valid.reduce((size, file) => size + file.size, 0));
+  $('selected-file').querySelector('.selected-icon').textContent = valid.length === 1 ? valid[0].name.split('.').pop().toUpperCase() : valid.length;
   $('selected-file').classList.remove('hidden');
+  $('batch-names').textContent = valid.length > 1 ? valid.map(file => file.name).join(' · ') : '';
   updateUploadControls();
-  ($('check-button').disabled ? $('remove-file') : $('check-button')).focus();
 }
 
 function resetFile() {
   selected = null;
+  $('batch-names').textContent = '';
   $('file-input').value = '';
   $('selected-file').classList.add('hidden');
   setFileError();
@@ -135,22 +144,24 @@ function resetFile() {
 }
 
 function updateUploadControls() {
-  $('check-button').disabled = !selected || uploading || !connection;
-  $('check-label').textContent = uploading ? 'Загружаем…' : 'Проверить документ';
+  $('check-button').disabled = !selected || uploading || (!connection && !$('basic').checked);
+  $('check-label').textContent = uploading ? 'Отправляем…' : 'Проверить' + (selected ? ' · ' + selected.length : '');
   $('remove-file').disabled = uploading;
-  document.querySelectorAll('.choose-file').forEach(button => { button.disabled = uploading; });
-  let message = selected ? 'Файл готов к проверке' : 'Сначала выберите файл';
-  if (uploading) message = 'Отправляем документ на проверку';
-  else if (connection === false) message = 'Нет подключения к модели';
-  else if (connection === undefined) message = 'Проверяем подключение';
-  if ($('action-status').textContent !== message) $('action-status').textContent = message;
+  $('stop-batch').hidden = !uploading;
+  document.querySelectorAll('.choose-file, #basic, #align').forEach(button => { button.disabled = uploading; });
+  if (!uploading) $('action-status').textContent = !connection && !$('basic').checked ?
+    'Подключите Qwen или выберите режим без модели' : 'Готово к отправке';
 }
+
+$('basic').onchange = updateUploadControls;
+let stopped = false;
+$('stop-batch').onclick = () => { stopped = true; };
 
 document.querySelectorAll('.choose-file').forEach(button => {
   button.addEventListener('click', () => $('file-input').click());
 });
 $('file-input').addEventListener('change', event => {
-  const file = event.target.files[0];
+  const file = Array.from(event.target.files);
   event.target.value = '';
   choose(file);
 });
@@ -173,28 +184,53 @@ $('dropzone').addEventListener('drop', event => {
   event.preventDefault();
   dragDepth = 0;
   $('dropzone').classList.remove('dragover');
-  if (event.dataTransfer.files.length > 1) return setFileError('Добавляйте по одному документу.');
-  choose(event.dataTransfer.files[0]);
+  choose(Array.from(event.dataTransfer.files));
 });
 
 $('check-button').addEventListener('click', async () => {
-  if (!selected || uploading || !connection) return;
-  setFileError();
+  if (!selected || $('check-button').disabled) return;
   uploading = true;
+  stopped = false;
   updateUploadControls();
-  try {
+  const options = new URLSearchParams({ align: $('align').checked, basic: $('basic').checked });
+  const errors = [];
+  const pending = [];
+  const ids = [];
+  for (const file of selected) {
     const form = new FormData();
-    form.append('file', selected);
-    const result = await api('/documents', { method: 'POST', body: form });
-    resetFile();
-    location.hash = 'document/' + encodeURIComponent(result.id);
-    refreshList().catch(() => {});
-  } catch (error) {
-    setFileError(error.message);
-  } finally {
-    uploading = false;
-    updateUploadControls();
+    form.append('file', file);
+    let handled = false;
+    while (!stopped) {
+      $('action-status').textContent = 'Отправлено ' + ids.length + ' из ' + selected.length + ' · ' + file.name;
+      try {
+        const result = await api('/documents?' + options, { method: 'POST', body: form });
+        ids.push(result.id);
+        handled = true;
+        break;
+      } catch (error) {
+        if (error.status !== 429) {
+          errors.push(file.name + ' — ' + error.message);
+          pending.push(file);
+          handled = true;
+          break;
+        }
+        $('action-status').textContent = 'Очередь занята. Отправлено ' + ids.length + ' из ' + selected.length + '. Оставьте вкладку открытой.';
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+    }
+    if (stopped && !handled) pending.push(file);
+    if (stopped) {
+      pending.push(...selected.slice(selected.indexOf(file) + 1));
+      break;
+    }
   }
+  uploading = false;
+  resetFile();
+  if (pending.length) choose(pending);
+  if (errors.length) setFileError(errors.join(' · '));
+  if (page === 'new' && !pending.length && !stopped) location.hash = ids.length === 1 ? 'document/' + ids[0] : 'history';
+  if (ids.length > 1 || stopped) toast('В очередь отправлено файлов — ' + ids.length);
+  refreshList().catch(() => {});
 });
 
 async function refreshStatus() {
@@ -208,21 +244,6 @@ async function refreshStatus() {
     connection = status.online;
     label = connection ? 'Подключена' : status.message;
     if (!connection && label === 'Запустите сервер в LM Studio') label = 'Не в сети';
-    const ocr = status.ocr;
-    let ocrLabel = 'OCR не настроен';
-    if (ocr?.configured) {
-      const languages = ocr.languages.map(lang => ({ rus: 'русский', eng: 'английский' })[lang] || lang);
-      const languageLabel = languages.join(', ');
-      if ($('ocr-languages').textContent !== languageLabel) $('ocr-languages').textContent = languageLabel;
-      const summary = ocr.detector ? [ocr.engine, ocr.device] : [ocr.engine, ocr.pack, languageLabel];
-      ocrLabel = summary.filter(Boolean).join(' · ');
-    }
-    if ($('ocr-label').textContent !== ocrLabel) $('ocr-label').textContent = ocrLabel;
-    $('ocr-models').classList.toggle('hidden', !ocr?.configured || !ocr.detector);
-    if (ocr?.configured && ocr.detector) {
-      if ($('ocr-detector').textContent !== ocr.detector) $('ocr-detector').textContent = ocr.detector;
-      if ($('ocr-recognizer').textContent !== ocr.pack) $('ocr-recognizer').textContent = ocr.pack;
-    }
     const plans = (status.document_plans || []).map(plan =>
       '<div><dt>' + escapeHtml(plan.label) + '</dt><dd>' + escapeHtml(plan.checks.join(', ')) + '</dd></div>'
     ).join('');
@@ -233,8 +254,6 @@ async function refreshStatus() {
   } catch {
     connection = false;
     label = 'Сайт недоступен';
-    $('ocr-label').textContent = 'Статус OCR недоступен';
-    $('ocr-models').classList.add('hidden');
   } finally {
     statusRefreshing = false;
     $('refresh-status').disabled = false;
@@ -296,6 +315,7 @@ async function refreshList() {
   if (signature === listSignature) return;
   listSignature = signature;
   files = items;
+  if (page === 'analytics') refreshAnalytics();
   $('recent-count').textContent = files.length;
   $('history-count').textContent = files.length;
   $('recent-list').innerHTML = listHTML(files.slice(0, 4), false);
@@ -310,16 +330,17 @@ function reportHTML(item) {
   }
 
   const symbols = { ok: 'check', review: 'search', issue: 'alert' };
-  const labels = { ok: 'Найдено', review: 'Проверить', issue: 'Ошибка даты' };
+  const labels = { ok: 'Найдено', review: 'Проверить', issue: 'Ошибка' };
   const endpoint = '/api/documents/' + encodeURIComponent(item.id) + '/report';
-  const checks = report.checks.map(check => `
+  const checks = report.checks.map((check, index) => `
     <div class="check">
       <div class="check-heading"><h3>${escapeHtml(check.label)}</h3><span class="badge ${escapeHtml(check.status)}">${icon(symbols[check.status] || 'help')}${labels[check.status]}</span></div>
       <p class="check-value">${escapeHtml(check.value || 'Не найдено')}</p>
       <p class="check-message">${escapeHtml(check.message)}</p>
       ${check.evidence ? '<blockquote>«' + escapeHtml(check.evidence) + '»</blockquote>' : ''}
+      ${jumpButton(check, index)}
     </div>`).join('');
-  const contradictions = report.inconsistencies.map(item => `<p>${escapeHtml(item.description)}</p><blockquote>«${escapeHtml(item.evidence)}»</blockquote>`).join('');
+  const contradictions = report.inconsistencies.map((item, index) => `<p>${escapeHtml(item.description)}</p><blockquote>«${escapeHtml(item.evidence)}»</blockquote>${jumpButton(item, report.checks.length + index)}`).join('');
   const uncertainties = report.uncertainties.map(value => '<p>' + escapeHtml(value) + '</p>').join('');
   return `
     <div class="report-ready">
@@ -329,12 +350,12 @@ function reportHTML(item) {
         ${report.document_type_label ? '<p class="report-subtitle"><strong>Вид документа</strong> · ' + escapeHtml(report.document_type === 'other' ? 'Прочее или не определён' : report.document_type_label) + '</p>' : ''}
         ${report.ocr ? '<p class="report-subtitle ocr-config"><strong>OCR этого отчёта</strong><br>' + escapeHtml(report.ocr) + '</p>' : ''}
         <div class="download-row"><a class="text-button" href="${endpoint}" download>${icon('download')}Скачать отчёт · TXT</a><a class="text-button" href="${endpoint}?format=json" download>${icon('download')}Скачать JSON</a></div>
-        <div class="score-row"><div><strong>${escapeHtml(report.summary.ok)}</strong>полей найдено</div><div><strong class="amber">${escapeHtml(report.summary.review)}</strong>проверить вручную</div><div><strong class="red">${escapeHtml(report.summary.issue)}</strong>ошибок даты</div></div>
+        <div class="score-row"><div><strong>${escapeHtml(report.summary.ok)}</strong>без ошибок</div><div><strong class="amber">${escapeHtml(report.summary.review)}</strong>проверить вручную</div><div><strong class="red">${escapeHtml(report.summary.issue)}</strong>ошибок</div></div>
         ${report.document_type_label ? '<h2 class="report-plan">План проверки</h2>' : ''}
-        ${checks}
+        ${checks || '<p>Числовых дат и поддерживаемых расчётов не найдено. Проверьте читаемость текста и наличие OCR.</p>'}
         <p class="report-bottom">${escapeHtml(report.notice)}</p>
       </section>
-      <section class="card extra-card"><h2>Возможные противоречия</h2>${contradictions || '<p>Модель не обнаружила явных противоречий.</p>'}${uncertainties ? '<h2>Что не удалось прочитать уверенно</h2>' + uncertainties : ''}</section>
+      ${report.basic ? uncertainties : `<section class="card extra-card"><h2>Возможные противоречия</h2>${contradictions || '<p>Модель не обнаружила явных противоречий.</p>'}${uncertainties ? '<h2>Что не удалось прочитать уверенно</h2>' + uncertainties : ''}</section>`}
     </div>`;
 }
 
@@ -372,6 +393,9 @@ async function refreshDetail() {
     const supported = supportedExtensions.has(item.extension);
     $('processing').classList.toggle('hidden', !pending);
     $('processing-phase').textContent = item.phase;
+    $('retry-button').dataset.options = new URLSearchParams({
+      basic: item.result?.basic ?? false, align: item.result?.align ?? true
+    });
     $('retry-button').disabled = !supported || pending || mutation;
     $('delete-button').disabled = pending || mutation;
     $('detail-error').classList.toggle('hidden', !item.error);
@@ -380,7 +404,8 @@ async function refreshDetail() {
     const url = '/api/documents/' + encodeURIComponent(item.id) + '/file';
     $('original-link').href = url;
     $('original-link').classList.toggle('hidden', !supported || !item.mode);
-    const previewKey = item.id + '|' + item.mode + '|' + item.extension;
+    const previewKey = [item.id, item.mode, item.extension, item.status].join('|');
+    $('preview-title').textContent = item.result?.pages ? 'Просмотр' : 'Оригинал';
     if ($('preview').dataset.key !== previewKey) {
       $('preview').dataset.key = previewKey;
       if (!supported) {
@@ -394,6 +419,7 @@ async function refreshDetail() {
       }
     }
     $('report').innerHTML = reportHTML(item);
+    if (item.result?.pages) mountViewer(item);
   } catch (error) {
     if (activeId === id && request === detailRequest) {
       detailSignature = '';
@@ -411,7 +437,7 @@ $('retry-button').addEventListener('click', async () => {
   $('retry-button').disabled = true;
   $('delete-button').disabled = true;
   try {
-    await api('/documents/' + encodeURIComponent(id) + '/retry', { method: 'POST' });
+    await api('/documents/' + encodeURIComponent(id) + '/retry?' + $('retry-button').dataset.options, { method: 'POST' });
     refreshList().catch(() => {});
   } catch (error) {
     toast(error.message);

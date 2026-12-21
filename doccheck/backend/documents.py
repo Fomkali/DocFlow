@@ -10,11 +10,11 @@ from pathlib import Path
 import fitz
 from PIL import Image, ImageOps
 
+from .pages import straighten, pdf_words
 from .paddle_ocr_worker import DETECTOR, RECOGNIZER, MODELS, MODEL_FILES
 
-MAX_BYTES = 15 * 1024 * 1024
-MAX_TEXT = 11000
-MAX_PAGES = 3
+MAX_BYTES = 50 * 1024 * 1024
+MAX_PAGES = 50
 FILE_TYPES = {
     '.pdf': 'application/pdf',
     '.jpg': 'image/jpeg',
@@ -71,7 +71,7 @@ def recognize_with_paddle(images):
         creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
     )
     texts = json.loads(result.stdout)
-    if not isinstance(texts, list) or len(texts) != len(images) or not all(isinstance(text, str) for text in texts):
+    if not isinstance(texts, list) or len(texts) != len(images) or not all(isinstance(text, list) for text in texts):
         raise ValueError('PaddleOCR returned an invalid page list')
     return texts
 
@@ -86,19 +86,26 @@ def recognize_pages(pages):
         return []
 
 
-def prepare_document(path: Path):
+def prepare_document(path: Path, align=True):
+    layout = []
     ext = path.suffix.lower()
     if ext not in FILE_TYPES:
         raise ValueError(SUPPORTED_FORMATS)
-    if not path.stat().st_size or path.stat().st_size > MAX_BYTES:
-        raise ValueError('Файл должен быть непустым и не больше 15 МБ.')
+    size = path.stat().st_size
+    if not size:
+        raise ValueError('Файл пуст.')
+    if size > MAX_BYTES:
+        raise ValueError('Размер файла превышает 50 МБ.')
     images, text, scan_pages, scan_numbers = [], '', [], []
+    page_texts = ['']
     if ext == '.pdf':
         with fitz.open(path) as pdf:
             if pdf.needs_pass:
                 raise ValueError('PDF защищён паролем. Загрузите копию без пароля.')
-            if not 1 <= len(pdf) <= MAX_PAGES:
-                raise ValueError('Для одной проверки загрузите PDF от 1 до 3 страниц.')
+            if not len(pdf):
+                raise ValueError('В PDF нет страниц.')
+            if len(pdf) > MAX_PAGES:
+                raise ValueError(f'В PDF {len(pdf)} стр. Допустимо до {MAX_PAGES} страниц. Разделите файл на части.')
             # Send every page visually, including mixed text/scan PDFs. Never silently omit pages.
             page_texts = [page.get_text() for page in pdf]
             text = '\n\n'.join(page_texts).strip()
@@ -106,6 +113,9 @@ def prepare_document(path: Path):
                 scale = min(2.0, 1600 / max(page.rect.width, page.rect.height))
                 pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
                 image = prepare_image(Image.frombytes('RGB', (pix.width, pix.height), pix.samples))
+                scanned = not page_texts[page.number].strip()
+                image, changed = straighten(image) if align and scanned else (image, False)
+                layout.append({'words': pdf_words(page), 'aligned': changed})
                 url = image_url(image)
                 images.append(url)
                 if not page_texts[page.number].strip():
@@ -117,14 +127,20 @@ def prepare_document(path: Path):
             with Image.open(path) as img:
                 img.load()
                 image = prepare_image(img)
+                image, changed = straighten(image) if align else (image, False)
+                layout.append({'words': [], 'aligned': changed})
                 images.append(image_url(image))
                 scan_pages.append(images[-1])
-    if len(text) > MAX_TEXT:
-        raise ValueError('В документе больше 11 000 символов. Разделите его на отдельные заявления.')
-    ocr_pages = recognize_pages(scan_pages)
-    if scan_numbers:
-        ocr_pages = [f'Страница {number}\n{recognized}' for number, recognized in zip(scan_numbers, ocr_pages)
-                     if recognized.strip()]
-    ocr_text = '\n\n'.join(ocr_pages)[:MAX_TEXT - len(text)].strip()
-    return {'text': text, 'images': images, 'mode': 'vision', 'ocr_text': ocr_text,
+    # Keep page indices stable even when an OCR batch fails.
+    recognized = [''] * len(images)
+    indices = scan_numbers or [1]
+    for start in range(0, len(scan_pages), 5):
+        batch = recognize_pages(scan_pages[start:start+5])
+        for number, words in zip(indices[start:], batch):
+            layout[number-1]['words'] = words or []
+            recognized[number-1] = '\n'.join(word[0] for word in words)
+    ocr_text = '\n\n'.join(f'Страница {index}\n{value}' if scan_numbers else value
+                            for index, value in enumerate(recognized, 1) if value.strip())
+    return {'layout': layout, 'text': text, 'images': images, 'mode': 'vision', 'ocr_text': ocr_text,
+            'page_texts': page_texts, 'page_ocr': recognized,
             'ocr_engine': PADDLE_LABEL if ocr_text else None}

@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#f6f4ee">
   <title>DocFlow · Проверка документов</title>
   <link rel="icon" href="/docflow-logo.svg?v=4" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=12">
-  <script src="/app.js?v=12" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=15">
+  <script src="/viewer.js" defer></script>
+  <script src="/app.js?v=15" defer></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -42,6 +43,7 @@
       <a class="nav-item active" data-page="new" href="#new" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>Новая проверка</a>
       <a class="nav-item" data-page="history" href="#history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>История <span id="history-count">0</span></a>
       <a class="nav-item" data-page="rules" href="#rules"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Правила</a>
+      <a class="nav-item" data-page="analytics" href="#analytics">Аналитика</a>
     </nav>
       <div class="utilities">
         <div class="model">
@@ -68,7 +70,7 @@
   <main class="workspace shell" id="main-content">
     <section id="page-new" class="page" aria-labelledby="new-title">
       <div class="dropzone" id="dropzone">
-        <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-label="Выберите документ" hidden>
+        <input id="file-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf" aria-label="Выберите документ" hidden>
         <div class="desk-art" aria-hidden="true">
           <img src="/contract.png" width="1536" height="1024" alt="" fetchpriority="high">
         </div>
@@ -76,23 +78,28 @@
         <div class="prompt">
           <p>Загрузите договор, счёт или заявление. Qwen определит тип документа, проверит поля и даты, покажет цитаты из оригинала.</p>
         </div>
-        <button type="button" class="button primary choose-file"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>Выбрать файл</button>
-        <span class="drag-hint">или перетащите его сюда</span>
-        <p class="formats">PDF до 3 страниц <span>·</span> JPG, JPEG, PNG, WEBP <span>·</span> до 15 МБ</p>
+        <button type="button" class="button primary choose-file"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>Выбрать файлы</button>
+        <span class="drag-hint">или перетащите файлы сюда</span>
+        <p class="formats">PDF, JPG, JPEG, PNG, WEBP</p>
         <div id="selected-file" class="selected-file hidden">
           <span class="selected-icon" aria-hidden="true"></span>
           <div><strong id="selected-name"></strong><small id="selected-size"></small></div>
           <button id="remove-file" class="icon-button" type="button" aria-label="Убрать выбранный файл" title="Убрать выбранный файл"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
+        <div class="options">
+          <div id="batch-names"></div>
+          <label><input id="align" type="checkbox" checked> Выравнивать фото и сканы</label>
+          <label><input id="basic" type="checkbox"> Без Qwen — даты и расчёты</label>
+        </div>
         <div class="actions">
-          <button type="button" class="text-button choose-file">Заменить файл</button>
+          <button type="button" class="text-button choose-file">Заменить файлы</button>
           <button id="check-button" class="button primary" disabled><span id="check-label">Проверить документ</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
-        <p id="action-status" aria-live="polite">Выберите файл для начала</p>
+        <button hidden id="stop-batch" class="text-button">Остановить отправку</button><p id="action-status" aria-live="polite">Выберите файл для начала</p>
         <p id="file-error" class="form-error hidden" role="alert"></p>
       </div>
       <div id="offline-banner" class="banner hidden" role="status">
-        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>Qwen не подключена.</strong> Запустите сервер в LM Studio, чтобы начать проверку.</p>
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>Qwen не подключена.</strong> Для проверки полей запустите LM Studio. Доступен режим без Qwen.</p>
         <button id="reconnect" class="text-button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Проверить снова</button>
       </div>
       <section class="recent-section" aria-labelledby="recent-title">
@@ -114,6 +121,10 @@
       </div>
     </section>
 
+    <section class="page hidden" id="page-analytics">
+      <div class="page-heading"><div><h1 tabindex="-1">Аналитика</h1><p>По последней проверке каждого документа в истории</p></div></div>
+      <div id="metrics"></div>
+    </section>
     <section id="page-rules" class="page hidden" aria-labelledby="rules-title">
       <div class="page-heading">
         <div><h1 id="rules-title" tabindex="-1">Правила проверки</h1><p>Qwen определяет вид документа по содержанию. От него зависит список полей в отчёте.</p></div>
@@ -127,7 +138,7 @@
         </section>
         <section class="rules-guide card">
           <h2>Как читать отчёт</h2>
-          <dl class="legend"><div><dt class="badge ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Найдено</dt><dd>Модель извлекла значение. Сверьте его с оригиналом.</dd></div><div><dt class="badge review"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Проверить</dt><dd>Поле отсутствует, не читается или требует проверки человеком.</dd></div><div><dt class="badge issue"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Ошибка даты</dt><dd>Извлечённой даты нет в календаре.</dd></div></dl>
+          <dl class="legend"><div><dt class="badge ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Найдено</dt><dd>Модель извлекла значение. Сверьте его с оригиналом.</dd></div><div><dt class="badge review"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Проверить</dt><dd>Поле отсутствует, не читается или требует проверки человеком.</dd></div><div><dt class="badge issue"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Ошибка</dt><dd>Некорректная дата или расхождение в суммах. Сравниваем суммы в рублях с записью в скобках и выражения с итогом в рублях, например 3 × 500 = 1 500 ₽, 20% от 500 = 100 ₽ или 100 + 200 = 300 ₽.</dd></div></dl>
           <p>Отчёт включает возможные противоречия внутри текста. Для планов с подписью Qwen ищет росчерк по изображению. Сверьте выводы с оригиналом.</p>
         </section>
       </div>
@@ -158,14 +169,6 @@
     </section>
 
     <footer class="system">
-      <details class="ocr">
-        <summary><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg><span><strong>Распознавание</strong><span id="ocr-label">Проверяем OCR…</span></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
-        <dl id="ocr-models" class="hidden">
-          <div><dt>Языки</dt><dd id="ocr-languages"></dd></div>
-          <div><dt>Поиск строк</dt><dd id="ocr-detector"></dd></div>
-          <div><dt>Чтение текста</dt><dd id="ocr-recognizer"></dd></div>
-        </dl>
-      </details>
       <a class="github" href="https://github.com/Fomka203098/DocFlow" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
     </footer>
   </main>

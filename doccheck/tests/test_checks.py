@@ -63,10 +63,19 @@ def test_pdf_limits_and_all_pages(tmp_path):
         pdf.save(path)
     assert len(prepare_document(path)['images']) == 3
     with fitz.open() as pdf:
-        for _ in range(4): pdf.new_page()
+        for index in range(50):
+            page = pdf.new_page(width=320, height=400)
+            for line in range(12):
+                page.insert_text((10, 20 + line*20), f'Page {index+1} example text for check')
+        path = tmp_path / 'allowed.pdf'
+        pdf.save(path)
+        doc = prepare_document(path)
+        assert len(doc['images']) == 50
+        assert len(doc['text']) > 11000 and 'Page 50' in doc['text']
+        pdf.new_page()
         path = tmp_path / 'too-many.pdf'
         pdf.save(path)
-    with pytest.raises(ValueError, match='3 страниц'):
+    with pytest.raises(ValueError, match='51 стр.*50 страниц'):
         prepare_document(path)
 
 

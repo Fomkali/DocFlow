@@ -137,7 +137,55 @@ def model_status():
         return {'online': False, 'model': MODEL, 'models': [], 'message': 'Запустите сервер в LM Studio'}
 
 
+def model_parts(document):
+    # Bound each model request independently of the size of the full document.
+    budget = 11000
+    part = None
+    for page, (image, text, ocr) in enumerate(zip(document['images'], document['page_texts'], document['page_ocr']), 1):
+        content = text if text.strip() else ocr
+        key = 'text' if text.strip() else 'ocr_text'
+        for offset in range(0, max(len(content), 1), budget):
+            fragment = content[offset:offset+budget]
+            if part and (len(part['images']) == 3 or len(part['text']) + len(part['ocr_text']) + len(fragment) > budget):
+                yield part
+                part = None
+            if part is None:
+                part = dict(images=[], text='', ocr_text='', mode=document['mode'], start=page)
+            part['images'].append(image)
+            if fragment:
+                part[key] += f'Страница {page}\n{fragment}\n'
+    if part:
+        yield part
+
+
 def extract(document):
+    if 'page_texts' not in document or (len(document['images']) <= 3 and
+                                        len(document['text']) + len(document['ocr_text']) <= 11000):
+        return extract_part(document)
+    parts = iter(model_parts(document))
+    merged = extract_part(next(parts))
+    for part in parts:
+        current = extract_part(part)
+        if merged.document_type == 'other':
+            merged.document_type = current.document_type
+        for key, field in current.fields.items():
+            if key not in DOCUMENT_PLANS[merged.document_type][1] or not field.value:
+                continue
+            previous = merged.fields.get(key)
+            if not previous or not previous.value:
+                merged.fields[key] = field
+            elif previous.value != field.value:
+                label = DOCUMENT_PLANS[merged.document_type][1][key]
+                merged.uncertainties.append(f'Сверьте поле «{label}» в части со стр. {part["start"]} — {field.value}')
+        if current.signature != 'unclear':
+            merged.signature = current.signature
+            merged.signature_evidence = current.signature_evidence
+        merged.inconsistencies.extend(current.inconsistencies)
+        merged.uncertainties.extend(current.uncertainties)
+    return merged
+
+
+def extract_part(document):
     text = 'Режим: ' + document['mode'] + '\nДОКУМЕНТ:\n' + (document['text'] or 'См. приложенные страницы.')
     if document.get('ocr_text'):
         text += ('\n\nЧЕРНОВИК OCR:\n' + document['ocr_text'])

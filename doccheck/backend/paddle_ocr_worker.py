@@ -42,8 +42,16 @@ def main():
         )
         pages = [cv2.imdecode(np.frombuffer(base64.b64decode(image), dtype=np.uint8), cv2.IMREAD_COLOR)
                  for image in images]
-        texts = ['\n'.join(result['rec_texts']) for result in model.predict_iter(pages)]
-    json.dump(texts, sys.stdout, ensure_ascii=True)
+        results = []
+        for image, result in zip(pages, model.predict_iter(pages)):
+            height, width = image.shape[:2]
+            words = []
+            for text, polygon in zip(result['rec_texts'], result['rec_polys']):
+                points = np.asarray(polygon, dtype=float) / [width, height]
+                points = np.clip(points, 0, 1)
+                words.append([text, *points.min(axis=0).tolist(), *points.max(axis=0).tolist()])
+            results.append(words)
+    json.dump(results, sys.stdout, ensure_ascii=True)
 
 
 if __name__ == '__main__':
