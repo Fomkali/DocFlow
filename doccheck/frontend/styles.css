@@ -112,7 +112,7 @@ strong,dt { font-weight: 750 }
 /* Reading room */
 .shell { width: min(1160px, 88%); margin-inline: auto }
 .masthead { position: relative; z-index: 4; border-bottom: 1px solid #dcd9d0; background: #fcfbf7 }
-.masthead .shell,.brand,nav,.nav-item,.utilities,.model,.status,.system,.github { display: flex; align-items: center }
+.masthead .shell,.brand,nav,.nav-item,.utilities,.model,.status { display: flex; align-items: center }
 .masthead .shell { min-height: 76px; gap: clamp(26px,5vw,86px) }
 .brand { gap: 7px; color: #141412; font-size: 26px; letter-spacing: -.04em; font-weight: 800 }
 .brand img { transition: transform .24s var(--ease) }
@@ -141,11 +141,6 @@ nav { align-self: stretch; gap: clamp(18px,2.4vw,36px) }
 .guide-body h2 { font-size: 18px }
 .guide-body ol { padding-left: 20px; font-size: 14px; line-height: 2.15 }
 .guide-body li::marker { color: #bb3d17; font-weight: 800 }
-.system { justify-content: flex-end; padding: 26px 0; color: var(--sub); font-size: 13px }
-.github { gap: 8px; min-height: 34px }
-.system .icon { width: 17px; height: 17px }
-.system .icon:last-child { width: 14px; height: 14px }
-.github:hover { color: var(--ink) }
 .page { animation: enter .24s var(--ease) }
 .page:not(#page-new) { padding-top: 40px }
 .page-heading,.panel-header,.check-heading,.report-heading { display: flex; justify-content: space-between; gap: 18px; align-items: center }
@@ -261,8 +256,7 @@ nav { align-self: stretch; gap: clamp(18px,2.4vw,36px) }
 .legend dd { margin-top: 6px }
 .project-note { margin-top: 34px; padding: 0 2px }
 .project-note p { max-width: 77ch; margin-top: 10px }
-.project-links,.download-row,.detail-actions,.dialog-actions { display: flex; flex-wrap: wrap; gap: 10px }
-.project-links { margin-top: 12px; gap: 20px }
+.download-row,.detail-actions,.dialog-actions { display: flex; flex-wrap: wrap; gap: 10px }
 .back-button { margin-bottom: 16px }
 .back-button .icon { transform: rotate(180deg) }
 .detail-title { align-items: center }
@@ -355,7 +349,7 @@ dialog p { margin: 12px 0 24px }
   .dropzone { padding: 32px 0; gap: 12px; grid-template-columns: 1fr; justify-items: start }
   .desk-art { display:none }
   .prompt,.formats { margin: 0 }
-  .page-heading,.panel-header,.actions,.banner,.system { flex-wrap: wrap; gap: 10px }
+  .page-heading,.panel-header,.actions,.banner { flex-wrap: wrap; gap: 10px }
   .detail-layout { grid-template-columns: minmax(0,1fr) }
   .list-head { display: none }
   .doc-row { grid-template-columns: 1fr auto; gap: 5px }
