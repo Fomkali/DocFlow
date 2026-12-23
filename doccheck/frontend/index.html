@@ -4,11 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ee">
-  <title>DocFlow · Проверка документов</title>
+  <title>DocFlow · Онлайн-юрист и проверка документов</title>
   <link rel="icon" href="/docflow-logo.svg?v=4" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=15">
+  <link rel="stylesheet" href="/styles.css?v=16">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/lawyer.css">
+  <link rel="stylesheet" href="/accounts.css">
+  <script src="/accounts.js" defer></script>
   <script src="/viewer.js" defer></script>
-  <script src="/app.js?v=15" defer></script>
+  <script src="/app.js?v=16" defer></script>
+  <script src="/lawyer.js" defer></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -38,14 +43,16 @@
   </svg>
   <header class="masthead">
     <div class="shell">
-      <a class="brand" href="#new" aria-label="DocFlow, главная"><img alt="" src="/docflow-logo.svg?v=4" width="36" height="36">DocFlow</a>
+      <a class="brand" href="#home" aria-label="DocFlow, главная"><img alt="" src="/docflow-logo.svg?v=4" width="36" height="36">DocFlow</a>
     <nav aria-label="Разделы">
-      <a class="nav-item active" data-page="new" href="#new" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>Новая проверка</a>
+      <a class="nav-item" data-page="lawyer" href="#lawyer">Онлайн-юрист</a>
+      <a class="nav-item" data-page="new" href="#new">Проверка документов</a>
       <a class="nav-item" data-page="history" href="#history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>История <span id="history-count">0</span></a>
       <a class="nav-item" data-page="rules" href="#rules"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Правила</a>
       <a class="nav-item" data-page="analytics" href="#analytics">Аналитика</a>
     </nav>
       <div class="utilities">
+        <div id="account"></div>
         <div class="model">
           <div class="status"><span id="connection-dot" class="dot"></span><strong>Qwen</strong><span id="connection-label" role="status">Подключение…</span></div>
         <button id="refresh-status" class="icon-button" type="button" aria-label="Проверить подключение" title="Проверить подключение"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
@@ -68,11 +75,34 @@
   </header>
 
   <main class="workspace shell" id="main-content">
-    <section id="page-new" class="page" aria-labelledby="new-title">
+    <section id="page-home" class="page" aria-labelledby="home-title">
+      <h1 id="home-title" tabindex="-1">Чем вам помочь?</h1>
+      <div class="services">
+        <a class="service consult" href="#lawyer">
+          <div class="scene"><img src="/justice.png" alt="" fetchpriority="high"></div>
+          <h2>Онлайн-юрист</h2>
+          <p>Задайте вопрос ИИ-помощнику или разберите с ним условия договора.</p>
+          <span>Задать вопрос <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="service verify" href="#new">
+          <div class="scene"><img src="/papers.png" alt="" fetchpriority="high"></div>
+          <h2>Проверка документов</h2>
+          <p>Проверьте реквизиты, даты и суммы в PDF или на фото. Сравните две версии.</p>
+          <span>Загрузить документы <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
+      </div>
+      <div class="home-shortcuts">
+        <a href="#history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>История проверок</a>
+        <a href="#compare"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Сравнить документы</a>
+        <a href="#analytics"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Аналитика</a>
+      </div>
+    </section>
+    <section id="page-lawyer" class="page hidden"></section>
+    <section id="page-new" class="page hidden" aria-labelledby="new-title">
       <div class="dropzone" id="dropzone">
         <input id="file-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf" aria-label="Выберите документ" hidden>
         <div class="desk-art" aria-hidden="true">
-          <img src="/contract.png" width="1536" height="1024" alt="" fetchpriority="high">
+          <img src="/papers.png" alt="" loading="lazy">
         </div>
         <h1 id="new-title" tabindex="-1">Проверка документов<span aria-hidden="true">.</span></h1>
         <div class="prompt">

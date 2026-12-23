@@ -7,7 +7,7 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character =>
 
 const stateLabels = { done: 'Проверено', error: 'Ошибка проверки', queued: 'В очереди', running: 'Проверяется' };
 const stateClasses = { done: 'ok', error: 'error', queued: 'pending', running: 'pending' };
-const pages = ['new', 'history', 'rules', 'analytics', 'compare'];
+const pages = ['home', 'lawyer', 'new', 'history', 'rules', 'analytics', 'compare'];
 const supportedExtensions = new Set($('file-input').accept.split(','));
 let files = [];
 let listSignature = '';
@@ -47,6 +47,7 @@ async function api(path, options = {}) {
     ...options,
     headers: { 'X-Doccheck-Client': '1', ...options.headers }
   });
+  if (response.status === 401 && response.headers.has('X-DocFlow-Login')) window.showAccountLogin();
   if (response.ok) return response.json();
 
   const error = await response.json().catch(() => ({}));
@@ -81,7 +82,8 @@ function route(focus = false) {
     return;
   }
   activeId = null;
-  showPage(pages.includes(hash) ? hash : 'new', focus);
+  const target = hash.startsWith('lawyer/') ? 'lawyer' : hash;
+  showPage(pages.includes(target) ? target : 'home', focus);
 }
 
 document.querySelectorAll('button[data-page]').forEach(button => {
@@ -450,7 +452,7 @@ function reportHTML(item) {
         <p class="report-subtitle">${escapeHtml(report.model)} · ${escapeHtml(item.seconds)} сек.</p>
         ${report.document_type_label ? '<p class="report-subtitle"><strong>Вид документа</strong> · ' + escapeHtml(report.document_type === 'other' ? 'Прочее или не определён' : report.document_type_label) + '</p>' : ''}
         ${report.ocr ? '<p class="report-subtitle ocr-config"><strong>OCR этого отчёта</strong><br>' + escapeHtml(report.ocr) + '</p>' : ''}
-        <div class="download-row"><a class="text-button" href="${endpoint}" download>${icon('download')}Скачать отчёт · TXT</a><a class="text-button" href="${endpoint}?format=json" download>${icon('download')}Скачать JSON</a></div>
+        <div class="download-row"><a class="text-button" href="#lawyer/${encodeURIComponent(item.id)}">Обсудить с ИИ-юристом</a><a class="text-button" href="${endpoint}" download>${icon('download')}Скачать отчёт · TXT</a><a class="text-button" href="${endpoint}?format=json" download>${icon('download')}Скачать JSON</a></div>
         <div class="score-row"><div><strong>${escapeHtml(report.summary.ok)}</strong>без ошибок</div><div><strong class="amber">${escapeHtml(report.summary.review)}</strong>проверить вручную</div><div><strong class="red">${escapeHtml(report.summary.issue)}</strong>ошибок</div></div>
         ${report.document_type_label ? '<h2 class="report-plan">План проверки</h2>' : ''}
         ${checks || '<p>Числовых дат и поддерживаемых расчётов не найдено. Проверьте читаемость текста и наличие OCR.</p>'}

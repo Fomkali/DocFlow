@@ -20,8 +20,10 @@ from fastapi import FastAPI, File, HTTPException, UploadFile, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from .accounts import install_accounts
 from .documents import FILE_TYPES, MAX_BYTES, SUPPORTED_FORMATS, ocr_status, prepare_document
 from .engine import date_status, DOCUMENT_PLANS, MODEL, extract, make_report, model_status
+from .lawyer import LawyerRequest, consult
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get('DOCCHECK_DATA_DIR', ROOT / 'data'))
@@ -60,6 +62,9 @@ async def lifespan(app):
 
 
 app = FastAPI(title='Документ — локальная проверка', docs_url=None, redoc_url=None, lifespan=lifespan)
+
+
+install_accounts(app, DATA)
 
 
 @app.middleware('http')
@@ -123,7 +128,12 @@ def worker(doc_id, align=True, basic=False):
         item = get_record(doc_id)
         update(doc_id, status='running', phase='Читаем документ')
         document = prepare_document(UPLOADS / (doc_id + item['extension']), align=align)
-        update(doc_id, extracted_text=document['text'], mode=document['mode'], phase='Проверяем документ')
+        text = document['text']
+        if document.get('ocr_text'):
+            text = '\n\n'.join(
+                page.strip() or ocr for page, ocr in zip(document['page_texts'], document['page_ocr'])
+            ).strip()
+        update(doc_id, extracted_text=text, mode=document['mode'], phase='Проверяем документ')
         if basic:
             report = dict(checks=[], inconsistencies=[], uncertainties=[], model='Без Qwen',
                           document_type_label='Даты и расчёты', ocr=document['ocr_engine'],
@@ -152,6 +162,14 @@ def worker(doc_id, align=True, basic=False):
         log.exception('Check failed: %s', doc_id)
         message = str(ex) if isinstance(ex, ValueError) else 'Не удалось прочитать файл или обработать ответ. Проверьте файл и повторите попытку.'
         update(doc_id, status='error', phase='Не удалось проверить', error=message[:1000], seconds=round(time.monotonic() - start, 1))
+
+
+@app.post('/api/lawyer')
+async def lawyer(request: LawyerRequest):
+    item = get_record(request.document_id) if request.document_id else None
+    if item and (item['status'] != 'done' or not item['result']):
+        raise HTTPException(409, 'Дождитесь готовности отчёта по выбранному документу.')
+    return {'answer': await consult(request, item)}
 
 
 @app.get('/api/health')
@@ -193,6 +211,8 @@ def compare_documents(left: str, right: str):
 
     left_report = json.loads(left_item['result'])
     right_report = json.loads(right_item['result'])
+    if left_report.get('basic') or right_report.get('basic'):
+        raise HTTPException(422, 'Выберите два полных отчёта. В базовом режиме поля не извлекаются.')
     # Older reports without a type used the employment plan.
     kind = left_report.get('document_type', 'employment')
     if kind != right_report.get('document_type', 'employment'):

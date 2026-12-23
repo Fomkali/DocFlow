@@ -1,0 +1,24 @@
+#account:empty { display: none; }
+#account button { min-height: 44px; }
+#account-login {
+  width: min(390px, 94vw);
+  margin: auto;
+  padding: clamp(20px, 4vw, 36px);
+  background: #fffcf6;
+  color: #10283f;
+  border: 1px solid #d5c6ac;
+  border-radius: 22px;
+  box-shadow: 0 24px 80px #10283f35;
+}
+#account-login::backdrop { background: #10283fef; }
+#account-login form, #account-login label { display: grid; gap: 8px; }
+#account-login form { gap: 18px; }
+#account-login input {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #8a939b;
+  border-radius: 9px;
+  font: inherit;
+}
+#account-login p:empty { display: none; }
+#account-login p { color: #9c3023; }
