@@ -10,19 +10,21 @@ from pathlib import Path
 import fitz
 from PIL import Image, ImageOps
 
+from .office import TEXT_TYPES, text_preview
 from .pages import straighten, pdf_words
 from .paddle_ocr_worker import DETECTOR, RECOGNIZER, MODELS, MODEL_FILES
 
 MAX_BYTES = 50 * 1024 * 1024
 MAX_PAGES = 50
 FILE_TYPES = {
+    **TEXT_TYPES,
     '.pdf': 'application/pdf',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
     '.png': 'image/png',
     '.webp': 'image/webp',
 }
-SUPPORTED_FORMATS = 'Поддерживаются PDF, JPG, JPEG, PNG и WEBP.'
+SUPPORTED_FORMATS = 'Поддерживаются PDF, DOCX, ODT, XLSX, CSV, TXT, JPG, JPEG, PNG и WEBP.'
 Image.MAX_IMAGE_PIXELS = 24_000_000
 TOOLS = Path(__file__).resolve().parents[1] / 'tools'
 PADDLE_ENV = TOOLS / 'paddleocr-env'
@@ -98,8 +100,9 @@ def prepare_document(path: Path, align=True):
         raise ValueError('Размер файла превышает 50 МБ.')
     images, text, scan_pages, scan_numbers = [], '', [], []
     page_texts = ['']
-    if ext == '.pdf':
-        with fitz.open(path) as pdf:
+    is_text = ext in TEXT_TYPES
+    if ext == '.pdf' or is_text:
+        with (text_preview(path, MAX_PAGES) if is_text else fitz.open(path)) as pdf:
             if pdf.needs_pass:
                 raise ValueError('PDF защищён паролем. Загрузите копию без пароля.')
             if not len(pdf):
@@ -141,6 +144,6 @@ def prepare_document(path: Path, align=True):
             recognized[number-1] = '\n'.join(word[0] for word in words)
     ocr_text = '\n\n'.join(f'Страница {index}\n{value}' if scan_numbers else value
                             for index, value in enumerate(recognized, 1) if value.strip())
-    return {'layout': layout, 'text': text, 'images': images, 'mode': 'vision', 'ocr_text': ocr_text,
+    return {'layout': layout, 'text': text, 'images': images, 'mode': 'text' if is_text else 'vision', 'ocr_text': ocr_text,
             'page_texts': page_texts, 'page_ocr': recognized,
             'ocr_engine': PADDLE_LABEL if ocr_text else None}

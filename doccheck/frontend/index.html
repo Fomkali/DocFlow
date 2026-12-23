@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/accounts.css">
   <script src="/accounts.js" defer></script>
   <script src="/viewer.js" defer></script>
-  <script src="/app.js?v=16" defer></script>
+  <script src="/app.js?v=17" defer></script>
   <script src="/lawyer.js" defer></script>
 </head>
 <body>
@@ -86,7 +86,7 @@
         <a class="service verify" href="#new">
           <div class="scene"><img src="/papers.png" alt="" fetchpriority="high"></div>
           <h2>Проверка документов</h2>
-          <p>Проверьте реквизиты, даты и суммы в PDF или на фото. Сравните две версии.</p>
+          <p>Проверьте реквизиты, даты и суммы в документах, таблицах и на фото. Сравните две версии.</p>
           <span>Загрузить документы <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
         </a>
       </div>
@@ -99,17 +99,17 @@
     <section id="page-lawyer" class="page hidden"></section>
     <section id="page-new" class="page hidden" aria-labelledby="new-title">
       <div class="dropzone" id="dropzone">
-        <input id="file-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf" aria-label="Выберите документ" hidden>
+        <input id="file-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.odt,.xlsx,.csv,.txt" aria-label="Выберите документ" hidden>
         <div class="desk-art" aria-hidden="true">
           <img src="/papers.png" alt="" loading="lazy">
         </div>
         <h1 id="new-title" tabindex="-1">Проверка документов<span aria-hidden="true">.</span></h1>
         <div class="prompt">
-          <p>Загрузите договор, счёт или заявление. Qwen определит тип документа, проверит поля и даты, покажет цитаты из оригинала.</p>
+          <p>Выберите один или несколько файлов разных форматов. Qwen определит тип документа, проверит поля и даты, покажет цитаты из оригинала.</p>
         </div>
         <button type="button" class="button primary choose-file"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>Выбрать файлы</button>
         <span class="drag-hint">или перетащите файлы сюда</span>
-        <p class="formats">PDF, JPG, JPEG, PNG, WEBP</p>
+        <p class="formats">PDF, DOCX, ODT, XLSX, CSV, TXT, JPG, JPEG, PNG, WEBP · до 50 МБ на файл</p>
         <div id="selected-file" class="selected-file hidden">
           <span class="selected-icon" aria-hidden="true"></span>
           <div><strong id="selected-name"></strong><small id="selected-size"></small></div>
@@ -211,7 +211,7 @@
       <div id="detail-error" class="banner error hidden" role="alert"></div>
       <div class="detail-layout">
         <section class="report-column" aria-label="Отчёт"><div id="report"></div></section>
-        <section class="card preview-card" aria-labelledby="preview-title"><div class="panel-header"><h2 id="preview-title">Оригинал</h2><a id="original-link" class="text-button" target="_blank" rel="noopener">Открыть файл <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div><div id="preview"></div></section>
+        <section class="card preview-card" aria-labelledby="preview-title"><div class="panel-header"><h2 id="preview-title">Оригинал</h2><a id="original-link" class="text-button" target="_blank" rel="noopener"><span id="original-label">Открыть файл</span> <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div><div id="preview"></div></section>
       </div>
     </section>
   </main>

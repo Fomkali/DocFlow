@@ -20,6 +20,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from .office import TEXT_TYPES
 from .accounts import install_accounts
 from .documents import FILE_TYPES, MAX_BYTES, SUPPORTED_FORMATS, ocr_status, prepare_document
 from .engine import date_status, DOCUMENT_PLANS, MODEL, extract, make_report, model_status
@@ -148,6 +149,10 @@ def worker(doc_id, align=True, basic=False):
                     report['uncertainties'].append(f'Стр. {index+1} — нет текста для проверки.')
         else:
             report = make_report(extract(document), document)
+        if item['extension'] in TEXT_TYPES:
+            report['notice'] += ' Показана текстовая версия без исходной вёрстки, изображений и подписей.'
+            if item['extension'] == '.xlsx':
+                report['notice'] += ' Формулы показаны без вычисления.'
         annotate(report, document['layout'])
         version = uuid.uuid4().hex
         report.update(version=version, basic=basic, align=align)
@@ -292,7 +297,7 @@ def original(doc_id: str):
     # Never serve unvalidated uploads inline.
     if not item['mode']:
         raise HTTPException(409, 'Документ ещё не прочитан или имеет неподдерживаемое содержимое.')
-    return FileResponse(UPLOADS / (doc_id + extension), media_type=FILE_TYPES[extension], filename=item['name'], content_disposition_type='inline')
+    return FileResponse(UPLOADS / (doc_id + extension), media_type=FILE_TYPES[extension], filename=item['name'], content_disposition_type='attachment' if extension in TEXT_TYPES else 'inline')
 
 
 @app.post('/api/documents/{doc_id}/retry', status_code=202)

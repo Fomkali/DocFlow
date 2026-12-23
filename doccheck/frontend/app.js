@@ -505,16 +505,21 @@ async function refreshDetail() {
     $('detail-error').textContent = item.error || '';
 
     const url = '/api/documents/' + encodeURIComponent(item.id) + '/file';
+    const textPreview = ['.docx', '.odt', '.xlsx', '.csv', '.txt'].includes(item.extension);
+    $('original-label').textContent = textPreview ? 'Скачать оригинал' : 'Открыть файл';
     $('original-link').href = url;
     $('original-link').classList.toggle('hidden', !supported || !item.mode);
     const previewKey = [item.id, item.mode, item.extension, item.status].join('|');
-    $('preview-title').textContent = item.result?.pages ? 'Просмотр' : 'Оригинал';
+    $('preview-title').textContent = textPreview ? 'Текст документа' : (item.result?.pages ? 'Просмотр' : 'Оригинал');
     if ($('preview').dataset.key !== previewKey) {
       $('preview').dataset.key = previewKey;
       if (!supported) {
         $('preview').innerHTML = '<div class="empty-state"><p>Этот формат больше не поддерживается. Готовый отчёт доступен в истории.</p></div>';
       } else if (!item.mode) {
         $('preview').innerHTML = '<div class="empty-state"><p>Предпросмотр появится после чтения файла.</p></div>';
+      } else if (textPreview) {
+        $('preview').innerHTML = '<pre class="text-preview"></pre>';
+        $('preview').firstChild.textContent = item.extracted_text || 'Готовим текст документа…';
       } else if (item.extension === '.pdf') {
         $('preview').innerHTML = '<iframe title="Оригинал документа в PDF" src="' + url + '#toolbar=0"></iframe>';
       } else {
