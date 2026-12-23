@@ -178,6 +178,56 @@ def documents():
     return [dict(row) for row in rows]
 
 
+@app.get('/api/comparison')
+def compare_documents(left: str, right: str):
+    if left == right:
+        raise HTTPException(422, 'Выберите два разных документа.')
+    with db() as c:
+        rows = c.execute('SELECT id,name,status,result FROM documents WHERE id IN (?,?)', (left, right)).fetchall()
+    if len(rows) != 2:
+        raise HTTPException(404, 'Один из документов не найден в истории.')
+    by_id = {row['id']: row for row in rows}
+    left_item, right_item = by_id[left], by_id[right]
+    if any(row['status'] != 'done' or not row['result'] for row in rows):
+        raise HTTPException(409, 'Дождитесь готовности обоих отчётов.')
+
+    left_report = json.loads(left_item['result'])
+    right_report = json.loads(right_item['result'])
+    # Older reports without a type used the employment plan.
+    kind = left_report.get('document_type', 'employment')
+    if kind != right_report.get('document_type', 'employment'):
+        raise HTTPException(422, 'Выберите два документа одного вида.')
+    if kind == 'other' or kind not in DOCUMENT_PLANS:
+        raise HTTPException(422, 'Сравнение доступно для документов с определённым видом.')
+
+    plan_label, fields = DOCUMENT_PLANS[kind]
+    left_checks, right_checks = (
+        {check['key']: check for check in report['checks']} for report in (left_report, right_report)
+    )
+    result = []
+    for key, label in fields.items():
+        if key == 'signature':
+            continue
+        first, second = left_checks.get(key, {}), right_checks.get(key, {})
+        first_value, second_value = first.get('value'), second.get('value')
+        first_text = ' '.join((first_value or '').split())
+        second_text = ' '.join((second_value or '').split())
+        state = 'review'
+        if first_text and second_text and first.get('status') == second.get('status') == 'ok':
+            state = 'equal' if first_text == second_text else 'different'
+        result.append({
+            'key': key, 'label': label, 'state': state,
+            'left': {'value': first_value, 'evidence': first.get('evidence')},
+            'right': {'value': second_value, 'evidence': second.get('evidence')},
+        })
+    return {
+        'document_type_label': plan_label,
+        'left': {'id': left, 'name': left_item['name']},
+        'right': {'id': right, 'name': right_item['name']},
+        'fields': result,
+    }
+
+
 @app.post('/api/documents', status_code=202)
 def upload(file: UploadFile = File(...), align: bool = True, basic: bool = False):
     name = Path((file.filename or 'документ').replace('\\', '/')).name[:180]

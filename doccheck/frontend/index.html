@@ -113,7 +113,10 @@
     <section id="page-history" class="page hidden" aria-labelledby="history-title">
       <div class="page-heading">
         <div><h1 id="history-title" tabindex="-1">История проверок</h1><p>Здесь хранятся оригиналы и отчёты по загруженным документам.</p></div>
-        <button class="button primary" data-page="new"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Новая проверка</button>
+        <div class="detail-actions">
+          <a class="button secondary" href="#compare">Сравнить документы</a>
+          <button class="button primary" data-page="new">Новая проверка <span aria-hidden="true">+</span></button>
+        </div>
       </div>
       <div class="history-panel">
         <label class="search-label"><span class="sr-only">Поиск по имени файла</span><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Поиск по имени файла" autocomplete="off"></label>
@@ -125,6 +128,25 @@
       <div class="page-heading"><div><h1 tabindex="-1">Аналитика</h1><p>По последней проверке каждого документа в истории</p></div></div>
       <div id="metrics"></div>
     </section>
+    <section id="page-compare" class="page hidden" aria-labelledby="compare-title">
+      <a class="text-button back-button" href="#history">← К истории проверок</a>
+      <div class="page-heading">
+        <div><h1 id="compare-title" tabindex="-1">Сравнение документов</h1><p>Выберите две завершённые проверки документов одного вида.</p></div>
+      </div>
+      <form id="compare-form" class="card compare-form">
+        <div class="compare-columns">
+          <label for="compare-left">Первый документ<select id="compare-left" required disabled><option value="">Выберите документ</option></select></label>
+          <label for="compare-right">Второй документ<select id="compare-right" required disabled><option value="">Выберите документ</option></select></label>
+        </div>
+        <div class="compare-actions">
+          <button id="compare-button" class="button primary" type="submit" disabled>Сравнить</button>
+          <p id="compare-status" role="status">Загружаем историю…</p>
+        </div>
+      </form>
+      <div id="compare-error" class="banner error hidden" role="alert"></div>
+      <div id="compare-result"></div>
+    </section>
+
     <section id="page-rules" class="page hidden" aria-labelledby="rules-title">
       <div class="page-heading">
         <div><h1 id="rules-title" tabindex="-1">Правила проверки</h1><p>Qwen определяет вид документа по содержанию. От него зависит список полей в отчёте.</p></div>

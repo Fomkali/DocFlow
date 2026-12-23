@@ -7,7 +7,7 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character =>
 
 const stateLabels = { done: 'Проверено', error: 'Ошибка проверки', queued: 'В очереди', running: 'Проверяется' };
 const stateClasses = { done: 'ok', error: 'error', queued: 'pending', running: 'pending' };
-const navPages = ['new', 'history', 'rules', 'analytics'];
+const pages = ['new', 'history', 'rules', 'analytics', 'compare'];
 const supportedExtensions = new Set($('file-input').accept.split(','));
 let files = [];
 let listSignature = '';
@@ -22,6 +22,10 @@ let detailSignature = '';
 let mutation = false;
 let toastTimer;
 let dragDepth = 0;
+let comparisonRequest = 0;
+let comparing = false;
+let comparisonOptions = '';
+const comparisonInputs = [$('compare-left'), $('compare-right')];
 
 function formatSize(bytes) {
   return bytes < 1048576 ? Math.ceil(bytes / 1024) + ' КБ' : (bytes / 1048576).toFixed(1) + ' МБ';
@@ -57,8 +61,9 @@ function showPage(name, focus) {
   document.querySelectorAll('.page').forEach(element => {
     element.classList.toggle('hidden', element.id !== 'page-' + name);
   });
+  const section = name === 'detail' || name === 'compare' ? 'history' : name;
   document.querySelectorAll('.nav-item').forEach(link => {
-    const current = link.dataset.page === name || (name === 'detail' && link.dataset.page === 'history');
+    const current = link.dataset.page === section;
     link.classList.toggle('active', current);
     if (current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -76,7 +81,7 @@ function route(focus = false) {
     return;
   }
   activeId = null;
-  showPage(navPages.includes(hash) ? hash : 'new', focus);
+  showPage(pages.includes(hash) ? hash : 'new', focus);
 }
 
 document.querySelectorAll('button[data-page]').forEach(button => {
@@ -320,7 +325,103 @@ async function refreshList() {
   $('history-count').textContent = files.length;
   $('recent-list').innerHTML = listHTML(files.slice(0, 4), false);
   renderHistory();
+  updateComparisonOptions();
 }
+
+function updateComparisonOptions() {
+  const completed = files.filter(file => file.status === 'done');
+  const options = '<option value="">Выберите документ</option>' + completed.map(file =>
+    `<option value="${escapeHtml(file.id)}">${escapeHtml(file.name)} · ${formatDate(file.created)}</option>`
+  ).join('');
+  if (options === comparisonOptions) return;
+  comparisonOptions = options;
+  const previous = comparisonInputs.map(input => input.value);
+  comparisonInputs.forEach((input, index) => {
+    input.innerHTML = options;
+    if (completed.some(file => file.id === previous[index])) input.value = previous[index];
+    input.disabled = completed.length < 2;
+  });
+  if (comparisonInputs.some((input, index) => input.value !== previous[index])) resetComparison();
+  else updateComparisonControls();
+}
+
+function updateComparisonControls() {
+  const [left, right] = comparisonInputs;
+  const same = left.value && left.value === right.value;
+  $('compare-button').disabled = comparing || left.disabled || !left.value || !right.value || same;
+  let message = '';
+  if (comparing) message = 'Сравниваем отчёты…';
+  else if (left.disabled) message = 'Для сравнения нужны две завершённые проверки.';
+  else if (same) message = 'Выберите два разных документа.';
+  else if ($('compare-result').hasChildNodes()) message = 'Сравнение готово.';
+  $('compare-status').textContent = message;
+}
+
+function resetComparison() {
+  comparisonRequest++;
+  comparing = false;
+  $('compare-result').innerHTML = '';
+  $('compare-error').classList.add('hidden');
+  updateComparisonControls();
+}
+
+function comparisonHTML(result) {
+  const statuses = {
+    equal: ['ok', 'Совпадает'],
+    different: ['issue', 'Отличается'],
+    review: ['review', 'Проверить вручную']
+  };
+  const documents = [result.left, result.right];
+  const titles = ['Первый документ', 'Второй документ'];
+  const links = documents.map((document, index) => `
+    <div><strong>${titles[index]}</strong>
+      <a class="text-button" href="#document/${encodeURIComponent(document.id)}">${escapeHtml(document.name)}</a></div>
+  `).join('');
+  const rows = result.fields.map(field => {
+    const [badge, status] = statuses[field.state];
+    const values = [field.left, field.right].map((check, index) => `
+      <div><dt>${titles[index]}</dt><dd>${escapeHtml(check.value || 'Значение не извлечено')}</dd>
+        ${check.evidence ? `<dd><blockquote>«${escapeHtml(check.evidence)}»</blockquote></dd>` : ''}</div>
+    `).join('');
+    return `<section class="compare-field">
+      <div class="check-heading"><h3>${escapeHtml(field.label)}</h3><span class="badge ${badge}">${status}</span></div>
+      <dl class="compare-columns">${values}</dl>
+    </section>`;
+  }).join('');
+  return `<section class="card compare-report" aria-labelledby="compare-result-title">
+    <h2 id="compare-result-title">${escapeHtml(result.document_type_label)}</h2>
+    <div class="compare-columns compare-links">${links}</div>
+    <p class="section-note">Сравнивается текст извлечённых значений. Разное написание одного значения может отобразиться как отличие. Подписи сверяйте по оригиналам.</p>
+    ${rows}
+  </section>`;
+}
+
+comparisonInputs.forEach(input => input.addEventListener('change', resetComparison));
+$('compare-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if ($('compare-button').disabled) return;
+  resetComparison();
+  const request = comparisonRequest;
+  comparing = true;
+  updateComparisonControls();
+  const [left, right] = comparisonInputs.map(input => input.value);
+  try {
+    const result = await api('/comparison?' + new URLSearchParams({ left, right }));
+    if (request === comparisonRequest) {
+      $('compare-result').innerHTML = comparisonHTML(result);
+    }
+  } catch (error) {
+    if (request === comparisonRequest) {
+      $('compare-error').textContent = error.message;
+      $('compare-error').classList.remove('hidden');
+    }
+  } finally {
+    if (request === comparisonRequest) {
+      comparing = false;
+      updateComparisonControls();
+    }
+  }
+});
 
 function reportHTML(item) {
   const report = item.result;
@@ -471,7 +572,10 @@ $('confirm-delete').addEventListener('click', async () => {
 
 let ticks = 0;
 async function poll() {
-  await Promise.allSettled([refreshList(), refreshDetail()]);
+  const [history] = await Promise.allSettled([refreshList(), refreshDetail()]);
+  if (history.status === 'rejected' && !listSignature) {
+    $('compare-status').textContent = 'Не удалось загрузить историю. Повторяем запрос…';
+  }
   if (++ticks % 8 === 0) await refreshStatus();
   setTimeout(poll, 2500);
 }
