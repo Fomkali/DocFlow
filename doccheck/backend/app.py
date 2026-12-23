@@ -317,4 +317,11 @@ def analytics():
                 average=round(sum(seconds)/len(seconds), 1) if seconds else None)
 
 
+@app.get('/api/samples/{number}')
+def sample(number: int):
+    if number not in (3, 5):
+        raise HTTPException(404, 'Пример не найден.')
+    return FileResponse(ROOT / 'dataset-starter' / 'images' / f'synthetic-{number:02d}.png')
+
+
 app.mount('/', StaticFiles(directory=ROOT / 'frontend', html=True), name='frontend')

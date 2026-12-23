@@ -1,4 +1,5 @@
 import re
+from itertools import chain
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 
 SMALL = 'ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать'
@@ -10,9 +11,14 @@ SCALES = {word: scale for scale, names in [
     (1000, 'тысяча тысячи тысяч'), (10**6, 'миллион миллиона миллионов'),
     (10**9, 'миллиард миллиарда миллиардов')] for word in names.split()}
 NUMBER = r'(?:\d{1,3}(?:\s\d{3}){1,4}|\d{1,15})(?:[,.]\d{1,2})?'
-RUB = r'(?:₽|руб(?:лей|ля|ль|\.)?)'
+# OCR can mix Latin letters into the currency marker or read «б» as «6».
+# Only the abbreviated currency token tolerates these substitutions.
+RUB = r'(?:₽|руб(?:лей|ля|ль)|[рp][уy][б6]\.?(?!\w))'
 PAIR = re.compile(rf'(?<![\d.,])({NUMBER})\s*{RUB}?\s*\(([а-яё\s-]{{2,200}}?)(?:\s+{RUB})?(?:\s+(\d{{1,2}})\s*коп\w*\.?)?\)\s*{RUB}?', re.I)
-PRODUCT = re.compile(rf'(?<![\d.,])({NUMBER})\s*(?:шт\.?)?\s*[xх×*]\s*({NUMBER})\s*{RUB}?\s*=\s*({NUMBER})\s*{RUB}(?!\w)', re.I)
+SPELLED = re.compile(
+    rf'(?<![\d.,])({NUMBER})\s*{RUB}\s*,?\s*прописью\s*[:\-]?\s*'
+    rf'([а-яё -]{{2,160}}?)\s+{RUB}(?!\w)(?:\s+(\d{{1,2}})\s*коп\w*\.?)?', re.I)
+PRODUCT = re.compile(rf'(?<![\d.,])({NUMBER})\s*(?:шт\.?)?\s*(?:[xх×*]|\bпо\b)\s*({NUMBER})\s*{RUB}?\s*=\s*({NUMBER})\s*{RUB}(?!\w)', re.I)
 
 PERCENT = re.compile(rf'(?<![\d.,])({NUMBER})\s*%\s*от\s*({NUMBER})\s*{RUB}?\s*=\s*({NUMBER})\s*{RUB}(?!\w)', re.I)
 ADDITION = re.compile(rf'(?<![\d.,])({NUMBER}(?:\s*{RUB}?\s*\+\s*{NUMBER}){{1,30}})\s*{RUB}?\s*=\s*({NUMBER})\s*{RUB}(?!\w)', re.I)
@@ -47,7 +53,7 @@ def money(value):
 
 
 def comparisons(text):
-    for match in PAIR.finditer(text):
+    for match in chain(PAIR.finditer(text), SPELLED.finditer(text)):
         digits, words, cents = match.groups()
         amount = in_words(words)
         if amount is not None and ('руб' in match[0].lower() or '₽' in match[0]):

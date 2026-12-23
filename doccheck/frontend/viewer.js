@@ -62,10 +62,18 @@ function mountViewer(item) {
       focus = findings[button.dataset.index];
       draw();
       const canvas = sheets[focus.page].canvas;
-      const [x,y,r,b] = focus.boxes[0];
-      container.classList.add('large');
-      $('zoom').textContent = 'По ширине';
-      viewer.scrollIntoView({ block: 'center' });
+      const x = Math.min(...focus.boxes.map(box => box[0]));
+      const y = Math.min(...focus.boxes.map(box => box[1]));
+      const r = Math.max(...focus.boxes.map(box => box[2]));
+      const b = Math.max(...focus.boxes.map(box => box[3]));
+      container.classList.toggle('large', r - x < 0.48);
+      $('zoom').textContent = container.classList.contains('large') ? 'По ширине' : 'Увеличить';
+      const trigger = button.closest('.check, .extra-card');
+      if (window.matchMedia('(max-width: 900px)').matches) {
+        viewer.scrollIntoView({ block: 'center' });
+      } else if (trigger) {
+        trigger.scrollIntoView({ block: 'center' });
+      }
       const rect = canvas.getBoundingClientRect();
       const parent = container.getBoundingClientRect();
       container.scrollBy(rect.left-parent.left + rect.width*(x+r)/2 - parent.width/2,
@@ -95,3 +103,5 @@ async function refreshAnalytics() {
       bars('Загрузки за 7 активных дней · UTC', data.dates) + '</div>';
   } catch (error) { $('metrics').textContent = error.message; }
 }
+
+

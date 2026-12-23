@@ -81,6 +81,19 @@ def locate(words, phrase):
     return boxes
 
 
+def supported_value(value, evidence):
+    """Keep token boundaries and decimal separators when comparing direct quotes."""
+    def tokens(text):
+        text = text.casefold().replace('ё', 'е')
+        text = re.sub(r'(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))', '', text)
+        return re.findall(r'\d+(?:[.,]\d+)*|[a-zа-я]+', text.replace(',', '.'))
+    value_tokens, quote_tokens = tokens(value), tokens(evidence)
+    return bool(value_tokens) and any(
+        quote_tokens[i:i + len(value_tokens)] == value_tokens
+        for i in range(len(quote_tokens))
+    )
+
+
 def annotate(report, layout):
     from .amounts import amount_checks
 
@@ -97,5 +110,16 @@ def annotate(report, layout):
                     break
             if check.get('boxes'):
                 break
+    # Keep model claims separate from matches in the document text.
+    for check in checks:
+        if check['key'] == 'calculation' or check.get('status') != 'ok':
+            continue
+        evidence = check.get('evidence') or ''
+        value = check.get('value') or ''
+        page = check.get('page')
+        source = ' '.join(word[0] for word in layout[page]['words']) if page is not None else ''
+        if not supported_value(evidence, source) or not supported_value(value, evidence):
+            check['status'] = 'review'
+            check['message'] = 'Сверьте значение и цитату с оригиналом. Точное совпадение не найдено.'
     report['pages'] = [{'aligned': page['aligned']} for page in layout]
     report['summary'] = {key: sum(c['status'] == key for c in checks) for key in ('ok', 'issue', 'review')}

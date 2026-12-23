@@ -134,6 +134,23 @@ function choose(input) {
   updateUploadControls();
 }
 
+document.querySelectorAll('[data-sample]').forEach(button => {
+  button.addEventListener('click', async () => {
+    if (uploading || selected) return;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/samples/' + button.dataset.sample);
+      if (!response.ok) throw new Error();
+      const blob = await response.blob();
+      if (!uploading && !selected) choose([new File([blob], button.textContent + '.png', { type: 'image/png' })]);
+    } catch {
+      setFileError('Не удалось открыть пример. Выберите файл с компьютера.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+
 function resetFile() {
   selected = null;
   $('batch-names').textContent = '';
@@ -242,6 +259,7 @@ async function refreshStatus() {
   try {
     const status = await api('/status');
     connection = status.online;
+    $('ocr-label').textContent = status.ocr?.configured ? 'PaddleOCR · ' + status.ocr.pack : 'Распознавание PaddleOCR недоступно';
     label = connection ? 'Подключена' : status.message;
     if (!connection && label === 'Запустите сервер в LM Studio') label = 'Не в сети';
     const plans = (status.document_plans || []).map(plan =>
@@ -253,6 +271,7 @@ async function refreshStatus() {
     }
   } catch {
     connection = false;
+    $('ocr-label').textContent = 'Статус OCR недоступен';
     label = 'Сайт недоступен';
   } finally {
     statusRefreshing = false;
@@ -332,8 +351,11 @@ function reportHTML(item) {
   const symbols = { ok: 'check', review: 'search', issue: 'alert' };
   const labels = { ok: 'Найдено', review: 'Проверить', issue: 'Ошибка' };
   const endpoint = '/api/documents/' + encodeURIComponent(item.id) + '/report';
-  const checks = report.checks.map((check, index) => `
-    <div class="check">
+  const priority = { issue: 0, review: 1, ok: 2 };
+  const checks = report.checks.map((check, index) => ({ check, index }))
+    .sort((a, b) => priority[a.check.status] - priority[b.check.status])
+    .map(({ check, index }) => `
+    <div class="check ${escapeHtml(check.status)}">
       <div class="check-heading"><h3>${escapeHtml(check.label)}</h3><span class="badge ${escapeHtml(check.status)}">${icon(symbols[check.status] || 'help')}${labels[check.status]}</span></div>
       <p class="check-value">${escapeHtml(check.value || 'Не найдено')}</p>
       <p class="check-message">${escapeHtml(check.message)}</p>
@@ -349,9 +371,9 @@ function reportHTML(item) {
         <p class="report-subtitle">${escapeHtml(report.model)} · ${escapeHtml(item.seconds)} сек.</p>
         ${report.document_type_label ? '<p class="report-subtitle"><strong>Вид документа</strong> · ' + escapeHtml(report.document_type === 'other' ? 'Прочее или не определён' : report.document_type_label) + '</p>' : ''}
         ${report.ocr ? '<p class="report-subtitle ocr-config"><strong>OCR этого отчёта</strong><br>' + escapeHtml(report.ocr) + '</p>' : ''}
-        <div class="download-row"><a class="text-button" href="${endpoint}" download>${icon('download')}Скачать отчёт · TXT</a><a class="text-button" href="${endpoint}?format=json" download>${icon('download')}Скачать JSON</a></div>
-        <div class="score-row"><div><strong>${escapeHtml(report.summary.ok)}</strong>без ошибок</div><div><strong class="amber">${escapeHtml(report.summary.review)}</strong>проверить вручную</div><div><strong class="red">${escapeHtml(report.summary.issue)}</strong>ошибок</div></div>
-        ${report.document_type_label ? '<h2 class="report-plan">План проверки</h2>' : ''}
+        <div class="download-row"><a class="text-button" href="${endpoint}" download>${icon('download')}Отчёт TXT</a><a class="text-button" href="${endpoint}?format=json" download>${icon('download')}Данные JSON</a></div>
+        <div class="score-row"><div><strong>${escapeHtml(report.summary.ok)}</strong>совпало</div><div><strong class="amber">${escapeHtml(report.summary.review)}</strong>нужна сверка</div><div><strong class="red">${escapeHtml(report.summary.issue)}</strong>с ошибкой</div></div>
+        ${report.document_type_label ? '<h2 class="report-plan">Результаты по полям</h2>' : ''}
         ${checks || '<p>Числовых дат и поддерживаемых расчётов не найдено. Проверьте читаемость текста и наличие OCR.</p>'}
         <p class="report-bottom">${escapeHtml(report.notice)}</p>
       </section>
@@ -478,3 +500,4 @@ async function poll() {
 route();
 refreshStatus();
 poll();
+

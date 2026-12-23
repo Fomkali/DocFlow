@@ -1,0 +1,1532 @@
+[
+ {
+  "file": "employment-01.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "20.05.2026",
+   "applicant": "Иванов Павел Олегович",
+   "position": "архивиста"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 0
+ },
+ {
+  "file": "contract-01.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "21.06.2026",
+   "number": "3201",
+   "amount": 48000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 0
+ },
+ {
+  "file": "invoice-01.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "22.07.2026",
+   "number": "3202",
+   "amount": 464
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 0
+ },
+ {
+  "file": "act-01.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "23.08.2026",
+   "number": "3203"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 0
+ },
+ {
+  "file": "employment-02.png",
+  "kind": "employment",
+  "fields": {
+   "date": "24.09.2026",
+   "applicant": "Смирнова Анна Петровна",
+   "position": "оператора"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 1
+ },
+ {
+  "file": "contract-02.png",
+  "kind": "contract",
+  "fields": {
+   "date": "25.10.2026",
+   "number": "3205",
+   "amount": 35000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 1
+ },
+ {
+  "file": "invoice-02.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "26.11.2026",
+   "number": "3206",
+   "amount": 1416
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 1
+ },
+ {
+  "file": "act-02.png",
+  "kind": "act",
+  "fields": {
+   "date": "27.12.2026",
+   "number": "3207"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 1
+ },
+ {
+  "file": "employment-03.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "01.01.2026",
+   "applicant": "Лукин Андрей Ильич",
+   "position": "инженера"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 2
+ },
+ {
+  "file": "contract-03.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "02.02.2026",
+   "number": "3209",
+   "amount": 72000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 2
+ },
+ {
+  "file": "invoice-03.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "03.03.2026",
+   "number": "3210",
+   "amount": 960
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 2
+ },
+ {
+  "file": "act-03.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "04.04.2026",
+   "number": "3211"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 0,
+  "mode": 2
+ },
+ {
+  "file": "employment-04.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "31.02.2026",
+   "applicant": "Орлова Вера Дмитриевна",
+   "position": "водителя"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 0
+ },
+ {
+  "file": "contract-04.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3213",
+   "amount": 48000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 0
+ },
+ {
+  "file": "invoice-04.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3214",
+   "amount": 488
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 0
+ },
+ {
+  "file": "act-04.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3215"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 0
+ },
+ {
+  "file": "employment-05.png",
+  "kind": "employment",
+  "fields": {
+   "date": "31.02.2026",
+   "applicant": "Зимин Олег Иванович",
+   "position": "бухгалтера"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 1
+ },
+ {
+  "file": "contract-05.png",
+  "kind": "contract",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3217",
+   "amount": 35000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 1
+ },
+ {
+  "file": "invoice-05.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3218",
+   "amount": 1488
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 1
+ },
+ {
+  "file": "act-05.png",
+  "kind": "act",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3219"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 1
+ },
+ {
+  "file": "employment-06.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "31.02.2026",
+   "applicant": "Иванов Павел Олегович",
+   "position": "архивиста"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 2
+ },
+ {
+  "file": "contract-06.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3221",
+   "amount": 72000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 2
+ },
+ {
+  "file": "invoice-06.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3222",
+   "amount": 1008
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 2
+ },
+ {
+  "file": "act-06.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "31.02.2026",
+   "number": "3223"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 1,
+  "mode": 2
+ },
+ {
+  "file": "employment-07.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "17.05.2026",
+   "applicant": "Смирнова Анна Петровна",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 2,
+  "mode": 0
+ },
+ {
+  "file": "contract-07.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "18.06.2026",
+   "number": "3225",
+   "amount": 48000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 0
+ },
+ {
+  "file": "invoice-07.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "19.07.2026",
+   "number": "3226",
+   "amount": 612
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 0
+ },
+ {
+  "file": "act-07.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "20.08.2026",
+   "number": "3227"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 0
+ },
+ {
+  "file": "employment-08.png",
+  "kind": "employment",
+  "fields": {
+   "date": "21.09.2026",
+   "applicant": "Лукин Андрей Ильич",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 2,
+  "mode": 1
+ },
+ {
+  "file": "contract-08.png",
+  "kind": "contract",
+  "fields": {
+   "date": "22.10.2026",
+   "number": "3229",
+   "amount": 35000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 1
+ },
+ {
+  "file": "invoice-08.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "23.11.2026",
+   "number": "3230",
+   "amount": 1660
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 1
+ },
+ {
+  "file": "act-08.png",
+  "kind": "act",
+  "fields": {
+   "date": "24.12.2026",
+   "number": "3231"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 1
+ },
+ {
+  "file": "employment-09.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "25.01.2026",
+   "applicant": "Орлова Вера Дмитриевна",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 2,
+  "mode": 2
+ },
+ {
+  "file": "contract-09.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "26.02.2026",
+   "number": "3233",
+   "amount": 72000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 2
+ },
+ {
+  "file": "invoice-09.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "27.03.2026",
+   "number": "3234",
+   "amount": 1156
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 2
+ },
+ {
+  "file": "act-09.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "01.04.2026",
+   "number": "3235"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 2,
+  "mode": 2
+ },
+ {
+  "file": "employment-10.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "02.05.2026",
+   "applicant": "Зимин Олег Иванович",
+   "position": "бухгалтера"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 0
+ },
+ {
+  "file": "contract-10.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "03.06.2026",
+   "number": "3237",
+   "amount": 48000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 0
+ },
+ {
+  "file": "invoice-10.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "04.07.2026",
+   "number": "3238",
+   "amount": 536
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 0
+ },
+ {
+  "file": "act-10.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "05.08.2026",
+   "number": "3239"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 0
+ },
+ {
+  "file": "employment-11.png",
+  "kind": "employment",
+  "fields": {
+   "date": "06.09.2026",
+   "applicant": "Иванов Павел Олегович",
+   "position": "архивиста"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 1
+ },
+ {
+  "file": "contract-11.png",
+  "kind": "contract",
+  "fields": {
+   "date": "07.10.2026",
+   "number": "3241",
+   "amount": 35000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 1
+ },
+ {
+  "file": "invoice-11.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "08.11.2026",
+   "number": "3242",
+   "amount": 1632
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 1
+ },
+ {
+  "file": "act-11.png",
+  "kind": "act",
+  "fields": {
+   "date": "09.12.2026",
+   "number": "3243"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 1
+ },
+ {
+  "file": "employment-12.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "10.01.2026",
+   "applicant": "Смирнова Анна Петровна",
+   "position": "оператора"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 2
+ },
+ {
+  "file": "contract-12.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "11.02.2026",
+   "number": "3245",
+   "amount": 72000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 2
+ },
+ {
+  "file": "invoice-12.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "12.03.2026",
+   "number": "3246",
+   "amount": 1104
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 2
+ },
+ {
+  "file": "act-12.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "13.04.2026",
+   "number": "3247"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 3,
+  "mode": 2
+ },
+ {
+  "file": "employment-13.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "31.04.2026",
+   "applicant": "Лукин Андрей Ильич",
+   "position": "инженера"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 0
+ },
+ {
+  "file": "contract-13.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3249",
+   "amount": 48000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 0
+ },
+ {
+  "file": "invoice-13.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3250",
+   "amount": 560
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 0
+ },
+ {
+  "file": "act-13.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3251"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 0
+ },
+ {
+  "file": "employment-14.png",
+  "kind": "employment",
+  "fields": {
+   "date": "31.04.2026",
+   "applicant": "Орлова Вера Дмитриевна",
+   "position": "водителя"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 1
+ },
+ {
+  "file": "contract-14.png",
+  "kind": "contract",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3253",
+   "amount": 35000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 1
+ },
+ {
+  "file": "invoice-14.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3254",
+   "amount": 1704
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 1
+ },
+ {
+  "file": "act-14.png",
+  "kind": "act",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3255"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 1
+ },
+ {
+  "file": "employment-15.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "31.04.2026",
+   "applicant": "Зимин Олег Иванович",
+   "position": "бухгалтера"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 2
+ },
+ {
+  "file": "contract-15.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3257",
+   "amount": 72000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 2
+ },
+ {
+  "file": "invoice-15.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3258",
+   "amount": 1152
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 2
+ },
+ {
+  "file": "act-15.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "31.04.2026",
+   "number": "3259"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 4,
+  "mode": 2
+ },
+ {
+  "file": "employment-16.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "26.05.2026",
+   "applicant": "Иванов Павел Олегович",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 5,
+  "mode": 0
+ },
+ {
+  "file": "contract-16.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "27.06.2026",
+   "number": "3261",
+   "amount": 48000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 0
+ },
+ {
+  "file": "invoice-16.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "01.07.2026",
+   "number": "3262",
+   "amount": 684
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 0
+ },
+ {
+  "file": "act-16.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "02.08.2026",
+   "number": "3263"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 0
+ },
+ {
+  "file": "employment-17.png",
+  "kind": "employment",
+  "fields": {
+   "date": "03.09.2026",
+   "applicant": "Смирнова Анна Петровна",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 5,
+  "mode": 1
+ },
+ {
+  "file": "contract-17.png",
+  "kind": "contract",
+  "fields": {
+   "date": "04.10.2026",
+   "number": "3265",
+   "amount": 35000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 1
+ },
+ {
+  "file": "invoice-17.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "05.11.2026",
+   "number": "3266",
+   "amount": 1876
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 1
+ },
+ {
+  "file": "act-17.png",
+  "kind": "act",
+  "fields": {
+   "date": "06.12.2026",
+   "number": "3267"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 1
+ },
+ {
+  "file": "employment-18.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "07.01.2026",
+   "applicant": "Лукин Андрей Ильич",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 5,
+  "mode": 2
+ },
+ {
+  "file": "contract-18.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "08.02.2026",
+   "number": "3269",
+   "amount": 72000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 2
+ },
+ {
+  "file": "invoice-18.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "09.03.2026",
+   "number": "3270",
+   "amount": 1300
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 2
+ },
+ {
+  "file": "act-18.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "10.04.2026",
+   "number": "3271"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 5,
+  "mode": 2
+ },
+ {
+  "file": "employment-19.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "11.05.2026",
+   "applicant": "Орлова Вера Дмитриевна",
+   "position": "водителя"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 0
+ },
+ {
+  "file": "contract-19.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "12.06.2026",
+   "number": "3273",
+   "amount": 48000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 0
+ },
+ {
+  "file": "invoice-19.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "13.07.2026",
+   "number": "3274",
+   "amount": 608
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 0
+ },
+ {
+  "file": "act-19.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "14.08.2026",
+   "number": "3275"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 0
+ },
+ {
+  "file": "employment-20.png",
+  "kind": "employment",
+  "fields": {
+   "date": "15.09.2026",
+   "applicant": "Зимин Олег Иванович",
+   "position": "бухгалтера"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 1
+ },
+ {
+  "file": "contract-20.png",
+  "kind": "contract",
+  "fields": {
+   "date": "16.10.2026",
+   "number": "3277",
+   "amount": 35000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 1
+ },
+ {
+  "file": "invoice-20.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "17.11.2026",
+   "number": "3278",
+   "amount": 1848
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 1
+ },
+ {
+  "file": "act-20.png",
+  "kind": "act",
+  "fields": {
+   "date": "18.12.2026",
+   "number": "3279"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 1
+ },
+ {
+  "file": "employment-21.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "19.01.2026",
+   "applicant": "Иванов Павел Олегович",
+   "position": "архивиста"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 2
+ },
+ {
+  "file": "contract-21.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "20.02.2026",
+   "number": "3281",
+   "amount": 72000
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 2
+ },
+ {
+  "file": "invoice-21.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "21.03.2026",
+   "number": "3282",
+   "amount": 1248
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 2
+ },
+ {
+  "file": "act-21.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "22.04.2026",
+   "number": "3283"
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 6,
+  "mode": 2
+ },
+ {
+  "file": "employment-22.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "29.02.2025",
+   "applicant": "Смирнова Анна Петровна",
+   "position": "оператора"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 0
+ },
+ {
+  "file": "contract-22.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3285",
+   "amount": 48000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 0
+ },
+ {
+  "file": "invoice-22.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3286",
+   "amount": 632
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 0
+ },
+ {
+  "file": "act-22.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3287"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 0
+ },
+ {
+  "file": "employment-23.png",
+  "kind": "employment",
+  "fields": {
+   "date": "29.02.2025",
+   "applicant": "Лукин Андрей Ильич",
+   "position": "инженера"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 1
+ },
+ {
+  "file": "contract-23.png",
+  "kind": "contract",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3289",
+   "amount": 35000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 1
+ },
+ {
+  "file": "invoice-23.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3290",
+   "amount": 1920
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 1
+ },
+ {
+  "file": "act-23.png",
+  "kind": "act",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3291"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 1
+ },
+ {
+  "file": "employment-24.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "29.02.2025",
+   "applicant": "Орлова Вера Дмитриевна",
+   "position": "водителя"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 2
+ },
+ {
+  "file": "contract-24.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3293",
+   "amount": 72000
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 2
+ },
+ {
+  "file": "invoice-24.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3294",
+   "amount": 1296
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 2
+ },
+ {
+  "file": "act-24.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "29.02.2025",
+   "number": "3295"
+  },
+  "bad_date": true,
+  "bad_amount": false,
+  "variant": 7,
+  "mode": 2
+ },
+ {
+  "file": "employment-25.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "08.05.2026",
+   "applicant": "Зимин Олег Иванович",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 8,
+  "mode": 0
+ },
+ {
+  "file": "contract-25.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "09.06.2026",
+   "number": "3297",
+   "amount": 48000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 0
+ },
+ {
+  "file": "invoice-25.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "10.07.2026",
+   "number": "3298",
+   "amount": 756
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 0
+ },
+ {
+  "file": "act-25.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "11.08.2026",
+   "number": "3299"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 0
+ },
+ {
+  "file": "employment-26.png",
+  "kind": "employment",
+  "fields": {
+   "date": "12.09.2026",
+   "applicant": "Иванов Павел Олегович",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 8,
+  "mode": 1
+ },
+ {
+  "file": "contract-26.png",
+  "kind": "contract",
+  "fields": {
+   "date": "13.10.2026",
+   "number": "3301",
+   "amount": 35000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 1
+ },
+ {
+  "file": "invoice-26.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "14.11.2026",
+   "number": "3302",
+   "amount": 2092
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 1
+ },
+ {
+  "file": "act-26.png",
+  "kind": "act",
+  "fields": {
+   "date": "15.12.2026",
+   "number": "3303"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 1
+ },
+ {
+  "file": "employment-27.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "16.01.2026",
+   "applicant": "Смирнова Анна Петровна",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 8,
+  "mode": 2
+ },
+ {
+  "file": "contract-27.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "17.02.2026",
+   "number": "3305",
+   "amount": 72000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 2
+ },
+ {
+  "file": "invoice-27.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "18.03.2026",
+   "number": "3306",
+   "amount": 1444
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 2
+ },
+ {
+  "file": "act-27.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "19.04.2026",
+   "number": "3307"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 8,
+  "mode": 2
+ },
+ {
+  "file": "employment-28.pdf",
+  "kind": "employment",
+  "fields": {
+   "date": "20.05.2026",
+   "applicant": "Лукин Андрей Ильич",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 9,
+  "mode": 0
+ },
+ {
+  "file": "contract-28.pdf",
+  "kind": "contract",
+  "fields": {
+   "date": "21.06.2026",
+   "number": "3309",
+   "amount": 48000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 0
+ },
+ {
+  "file": "invoice-28.pdf",
+  "kind": "invoice",
+  "fields": {
+   "date": "22.07.2026",
+   "number": "3310",
+   "amount": 780
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 0
+ },
+ {
+  "file": "act-28.pdf",
+  "kind": "act",
+  "fields": {
+   "date": "23.08.2026",
+   "number": "3311"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 0
+ },
+ {
+  "file": "employment-29.png",
+  "kind": "employment",
+  "fields": {
+   "date": "24.09.2026",
+   "applicant": "Орлова Вера Дмитриевна",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 9,
+  "mode": 1
+ },
+ {
+  "file": "contract-29.png",
+  "kind": "contract",
+  "fields": {
+   "date": "25.10.2026",
+   "number": "3313",
+   "amount": 35000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 1
+ },
+ {
+  "file": "invoice-29.png",
+  "kind": "invoice",
+  "fields": {
+   "date": "26.11.2026",
+   "number": "3314",
+   "amount": 2164
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 1
+ },
+ {
+  "file": "act-29.png",
+  "kind": "act",
+  "fields": {
+   "date": "27.12.2026",
+   "number": "3315"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 1
+ },
+ {
+  "file": "employment-30.jpg",
+  "kind": "employment",
+  "fields": {
+   "date": "01.01.2026",
+   "applicant": "Зимин Олег Иванович",
+   "position": null
+  },
+  "bad_date": false,
+  "bad_amount": false,
+  "variant": 9,
+  "mode": 2
+ },
+ {
+  "file": "contract-30.jpg",
+  "kind": "contract",
+  "fields": {
+   "date": "02.02.2026",
+   "number": "3317",
+   "amount": 72000
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 2
+ },
+ {
+  "file": "invoice-30.jpg",
+  "kind": "invoice",
+  "fields": {
+   "date": "03.03.2026",
+   "number": "3318",
+   "amount": 1492
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 2
+ },
+ {
+  "file": "act-30.jpg",
+  "kind": "act",
+  "fields": {
+   "date": "04.04.2026",
+   "number": "3319"
+  },
+  "bad_date": false,
+  "bad_amount": true,
+  "variant": 9,
+  "mode": 2
+ }
+]
