@@ -14,7 +14,6 @@ body { background: radial-gradient(ellipse at 50% 20%, #fffef9, transparent 75%)
 .masthead { background: #fffef9f0; }
 .masthead .shell { gap: clamp(16px, 2.5vw, 36px); }
 .brand, .nav-item.active, .nav-item:hover { color: var(--ink); }
-.brand img { filter: grayscale(1) sepia(.35); }
 nav { gap: clamp(14px, 1.65vw, 26px); }
 .nav-item { color: #485968; }
 .nav-item .icon { display: none; }
